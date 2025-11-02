@@ -2,94 +2,136 @@ package sk.tuke.kpi.oop.game;
 
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
+import sk.tuke.kpi.oop.game.tools.Hammer;
 
 public class Reactor extends AbstractActor {
-    private int temperature;
-    private int damage;
-    private Animation normalA;
-    private Animation hotA;
-    private Animation brokenA;
+    /* --- stavové premenné ------------------------------------------- */
+    private int temperature;      // 0 .. 6000
+    private int damage;           // 0 .. 100
+    private boolean running;      // true = zapnutý
 
+    /* --- animácie -------------------------------------------------- */
+    private final Animation normalAnimation;
+    private final Animation hotAnimation;
+    private final Animation brokenAnimation;
+    private final Animation offAnimation;
+
+    /* --- prepojenie so spotrebičom -------------------------------- */
+    private Light connectedLight;
+
+    /* --- konštruktor ---------------------------------------------- */
     public Reactor() {
-        // animácie
-        normalA = new Animation("sprites/reactor_on.png", 80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
-        hotA = new Animation("sprites/reactor_hot.png", 80, 80, 0.05f, Animation.PlayMode.LOOP_PINGPONG);
-        brokenA = new Animation("sprites/reactor_broken.png", 80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
-
-        // pociatocny stav
         temperature = 0;
-        damage = 0;
+        damage      = 0;
+        running     = false;                // podľa zadania začína vypnutý
 
-        // nastavenie animácie
-        setAnimation(normalA);
+        normalAnimation  = new Animation("sprites/reactor_on.png",        80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
+        hotAnimation     = new Animation("sprites/reactor_hot.png",       80, 80, 0.05f, Animation.PlayMode.LOOP_PINGPONG);
+        brokenAnimation  = new Animation("sprites/reactor_broken.png",    80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
+        offAnimation     = new Animation("sprites/reactor.png",       80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
+
+        updateAnimation();
     }
 
-    public int getTemperature() {
-        return temperature;
+    /* --- getery --------------------------------------------------- */
+    public int getTemperature() { return temperature; }
+    public int getDamage()      { return damage; }
+    public boolean isRunning()  { return running; }
+
+    /* --- zapínanie / vypínanie ------------------------------------ */
+    public void turnOn() {
+        if (damage < 100) {          // zničený reaktor už nenaštartuješ
+            running = true;
+            updateLightState();
+            updateAnimation();
+        }
     }
 
-    public int getDamage() {
-        return damage;
+    public void turnOff() {
+        running = false;
+        updateLightState();
+        updateAnimation();
     }
 
+    /* --- teplota -------------------------------------------------- */
     public void increaseTemperature(int increment) {
-        if (increment < 0 || damage == 100) return;
+        if (increment < 0 || damage == 100 || !running) return;
 
-        // Zvýšenie teploty podľa poškodenia
-        if (damage >= 66) {
-            temperature += Math.ceil(increment * 2.0);
-        } else if (damage >= 33) {
-            temperature += Math.ceil(increment * 1.5);
-        } else {
-            temperature += increment;
-        }
+        // zrýchlenie ohrevu podľa poškodenia
+        if (damage >= 66)      temperature += Math.ceil(increment * 2.0);
+        else if (damage >= 33) temperature += Math.ceil(increment * 1.5);
+        else                   temperature += increment;
 
-        // Výpočet poškodenia
+        // poškodenie
         if (temperature > 2000) {
-            int newDamage = (int) (((temperature - 2000) / 4000.0) * 100);
-            if (newDamage > damage) {
-                damage = Math.min(newDamage, 100);
-            }
+            int newDamage = (int)(((temperature - 2000) / 4000.0) * 100);
+            damage = Math.min(Math.max(damage, newDamage), 100);
+        }
+        if (temperature >= 6000) {     // explózia
+            damage = 100;
+            running = false;           // vypne sa pri zničení
         }
 
-        // Aktualizácia animácie
+        updateLightState();
         updateAnimation();
     }
 
     public void decreaseTemperature(int decrement) {
-        if (decrement < 0 || damage == 100) return;
+        if (decrement < 0 || damage == 100 || !running) return;
 
-        // Zníženie teploty podľa poškodenia
-        if (damage >= 50) {
-            temperature -= decrement / 2;
-        } else {
-            temperature -= decrement;
-        }
+        // účinnosť ochladzovania klesá pri poškodení
+        if (damage >= 50) temperature -= decrement / 2;
+        else              temperature -= decrement;
 
-        // Teplota nesmie ísť pod 0
         if (temperature < 0) temperature = 0;
 
-        // Aktualizácia animácie
         updateAnimation();
     }
 
-    private void updateAnimation() {
-        float frameDuration = 0.1f;
-        if (damage > 66) {
-            frameDuration = 0.05f;
-        } else if (damage > 33) {
-            frameDuration = 0.075f;
+    /* --- oprava kladivom ------------------------------------------ */
+    public void repairWith(Hammer hammer) {
+        if (hammer == null || damage == 0 || damage == 100) return;
+
+        hammer.use();                  // spotrebuj kladivo
+        int oldDamage = damage;
+        damage = Math.max(damage - 50, 0);
+
+        // úprava teploty podľa nového poškodenia (invertovaný vzťah)
+        if (damage == 0) temperature = 0;
+        else {
+            int newTemp = (int)(2000 + (damage - 33) * 4000.0 / 67);
+            if (newTemp < temperature) temperature = newTemp;
         }
 
-        if (damage == 100) {
-            brokenA = new Animation("sprites/reactor_broken.png", 80, 80, frameDuration, Animation.PlayMode.LOOP_PINGPONG);
-            setAnimation(brokenA);
-        } else if (temperature > 4000) {
-            hotA = new Animation("sprites/reactor_hot.png", 80, 80, frameDuration, Animation.PlayMode.LOOP_PINGPONG);
-            setAnimation(hotA);
-        } else {
-            normalA = new Animation("sprites/reactor_on.png", 80, 80, frameDuration, Animation.PlayMode.LOOP_PINGPONG);
-            setAnimation(normalA);
+        updateLightState();
+        updateAnimation();
+    }
+
+    /* --- pripojenie svetla --------------------------------------- */
+    public void addLight(Light light) {
+        connectedLight = light;
+        updateLightState();
+    }
+
+    public void removeLight() {
+        if (connectedLight != null) {
+            connectedLight.setElectricityFlow(false);
+            connectedLight = null;
         }
+    }
+
+    private void updateLightState() {
+        if (connectedLight != null) {
+            boolean powered = running && damage < 100;
+            connectedLight.setElectricityFlow(powered);
+        }
+    }
+
+    /* --- interná aktualizácia animácie --------------------------- */
+    private void updateAnimation() {
+        if (damage == 100)            setAnimation(brokenAnimation);
+        else if (!running)            setAnimation(offAnimation);
+        else if (temperature > 4000)  setAnimation(hotAnimation);
+        else                          setAnimation(normalAnimation);
     }
 }
