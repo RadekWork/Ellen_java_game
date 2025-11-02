@@ -5,21 +5,25 @@ import sk.tuke.kpi.gamelib.framework.actions.Loop;
 import sk.tuke.kpi.oop.game.actions.InvokeAction;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.gamelib.Actor;
+import sk.tuke.kpi.gamelib.Scene;
 
+@SuppressWarnings("unused")
 public class Helicopter extends AbstractActor {
     private static final float SPEED = 1.5f;
 
     public Helicopter() {
-        setAnimation(new Animation("sprites/heli.png", 64, 64, 0.15f,
-            Animation.PlayMode.LOOP_PINGPONG));
+        setAnimation(new Animation("sprites/heli.png", 64, 64, 0.15f, Animation.PlayMode.LOOP_PINGPONG));
     }
 
     public void searchAndDestroy() {
-        new Loop<>(new InvokeAction<Helicopter>(this::chase)).scheduleFor(this);
+        new Loop<>(new InvokeAction<>(this::chase)).scheduleFor(this);
     }
 
     private void chase(Helicopter self) {
-        Actor p = getScene().getFirstActorByName("Player");
+        Scene sc = getScene();
+        if (sc == null) return;
+
+        Actor p = sc.getFirstActorByName("Player");
         if (p == null) return;
 
         int px = (int) invoke(p, "getPosX");
@@ -36,10 +40,10 @@ public class Helicopter extends AbstractActor {
         }
     }
 
-    // reflection helper with correct varargs
+    // reflection helper with proper generic array
     private Object invoke(Object obj, String methodName, Object... args) {
         try {
-            Class<?>[] argTypes = new Class[args.length];
+            Class<?>[] argTypes = new Class<?>[args.length];
             for (int i = 0; i < args.length; i++) argTypes[i] = int.class;
             return obj.getClass().getMethod(methodName, argTypes).invoke(obj, args);
         } catch (Exception e) {
