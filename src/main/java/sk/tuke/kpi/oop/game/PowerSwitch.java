@@ -5,7 +5,12 @@ import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.gamelib.graphics.Color;
 
 public class PowerSwitch extends AbstractActor {
-    private final Switchable device;
+    private Switchable device; // may be null
+
+   //creating switch then connect
+    public PowerSwitch() {
+        this(null);
+    }
 
     public PowerSwitch(Switchable device) {
         this.device = device;
@@ -13,12 +18,28 @@ public class PowerSwitch extends AbstractActor {
         updateTint();
     }
 
-    public Switchable getDevice() { return device; }
 
-    public void switchOn()  { device.turnOn();  updateTint(); }
-    public void switchOff() { device.turnOff(); updateTint(); }
+    public Switchable getDevice() {
+        return device;
+    }
+
+    public void setDevice(Switchable device) {
+        this.device = device;
+        updateTint();
+    }
+
+    public void switchOn() {
+        if (device != null) device.turnOn();
+        updateTint();
+    }
+
+    public void switchOff() {
+        if (device != null) device.turnOff();
+        updateTint();
+    }
 
     private void updateTint() {
-        getAnimation().setTint(device.isOn() ? Color.WHITE : Color.GRAY);
+        boolean on = (device != null) && device.isOn();
+        getAnimation().setTint(on ? Color.WHITE : Color.GRAY);
     }
 }

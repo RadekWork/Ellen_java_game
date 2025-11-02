@@ -1,12 +1,12 @@
 package sk.tuke.kpi.oop.game.tools;
 
 import sk.tuke.kpi.gamelib.Actor;
+import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.oop.game.Usable;
 
-public abstract class BreakableTool<A extends Actor>
-    extends AbstractActor
-    implements Usable<A> {
+
+public abstract class BreakableTool<A extends Actor> extends AbstractActor implements Usable<A> {
 
     private int remainingUses;
 
@@ -18,16 +18,18 @@ public abstract class BreakableTool<A extends Actor>
         return remainingUses;
     }
 
-    /* common "break after use" logic – returns true if still usable */
     protected boolean consumeUse() {
         if (remainingUses <= 0) return false;
         remainingUses--;
-        if (remainingUses == 0 && getScene() != null) {
-            getScene().removeActor(this);
-        }
         return true;
     }
 
-    /* subclasses implement this – signature uses the bound type A */
-    public abstract boolean useWith(A actor);
+    @Override
+    public void useWith(A actor) {
+        if (!consumeUse()) return;               // no-op if already spent
+        if (remainingUses == 0) {                // auto-remove on last use
+            Scene sc = getScene();
+            if (sc != null) sc.removeActor(this);
+        }
+    }
 }

@@ -6,13 +6,18 @@ import sk.tuke.kpi.oop.game.Reactor;
 public class Hammer extends BreakableTool<Reactor> {
 
     public Hammer() {
-        super(1);                       // 1 use
+        this(1);
+    }
+
+    protected Hammer(int uses) {
+        super(uses);
         setAnimation(new Animation("sprites/hammer.png"));
     }
 
     @Override
-    public boolean useWith(Reactor reactor) {
-        if (!consumeUse()) return false;   // broken → fail
-        return reactor.repair();           // reactor decides success
+    public void useWith(Reactor reactor) {
+        super.useWith(reactor);      // consume & maybe remove
+        if (reactor == null) return; // must not throw on null
+        reactor.repair();            // repair()’s boolean return value is ignored by the tool API
     }
 }
