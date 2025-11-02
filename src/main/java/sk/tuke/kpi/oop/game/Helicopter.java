@@ -14,12 +14,10 @@ public class Helicopter extends AbstractActor {
             Animation.PlayMode.LOOP_PINGPONG));
     }
 
-    /* start hunting – call from Inspector */
     public void searchAndDestroy() {
-        new Loop<>(new InvokeAction<>(this::chase)).scheduleFor(this);
+        new Loop<>(new InvokeAction<Helicopter>(this::chase)).scheduleFor(this);
     }
 
-    /* executed every frame – moves 1 px towards Player */
     private void chase(Helicopter self) {
         Actor p = getScene().getFirstActorByName("Player");
         if (p == null) return;
@@ -34,11 +32,11 @@ public class Helicopter extends AbstractActor {
         if (intersects(p)) {
             int energy = (int) invoke(p, "getEnergy");
             invoke(p, "setEnergy", energy - 1);
-            getScene().removeActor(this);   // or fly away
+            getScene().removeActor(this);
         }
     }
 
-    /* universal helper – calls any zero-arg / one-arg int method */
+    // reflection helper with correct varargs
     private Object invoke(Object obj, String methodName, Object... args) {
         try {
             Class<?>[] argTypes = new Class[args.length];
@@ -47,14 +45,5 @@ public class Helicopter extends AbstractActor {
         } catch (Exception e) {
             throw new RuntimeException("Reflection call failed: " + methodName, e);
         }
-    }
-
-    private boolean intersects(Object p) {
-        int px = (int) invoke(p, "getPosX");
-        int py = (int) invoke(p, "getPosY");
-        int pw = (int) invoke(p, "getWidth");
-        int ph = (int) invoke(p, "getHeight");
-        return getPosX() < px + pw && getPosX() + getWidth() > px &&
-            getPosY() < py + ph && getPosY() + getHeight() > py;
     }
 }

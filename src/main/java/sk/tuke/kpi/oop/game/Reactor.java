@@ -3,135 +3,176 @@ package sk.tuke.kpi.oop.game;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.oop.game.tools.Hammer;
+import sk.tuke.kpi.oop.game.tools.FireExtinguisher;
 
-public class Reactor extends AbstractActor {
-    /* --- stavové premenné ------------------------------------------- */
+import java.util.HashSet;
+import java.util.Set;
+
+public class Reactor extends AbstractActor implements Switchable, EnergyConsumer, Repairable {
+
+    /* ---------- state ---------- */
     private int temperature;      // 0 .. 6000
     private int damage;           // 0 .. 100
-    private boolean running;      // true = zapnutý
+    private boolean running;      // on / off
 
-    /* --- animácie -------------------------------------------------- */
+    /* ---------- animations ---------- */
     private final Animation normalAnimation;
     private final Animation hotAnimation;
     private final Animation brokenAnimation;
     private final Animation offAnimation;
 
-    /* --- prepojenie so spotrebičom -------------------------------- */
-    private Light connectedLight;
+    /* ---------- energy consumers ---------- */
+    private final Set<EnergyConsumer> devices = new HashSet<>();
+    private Light legacyLight;   // backward compatibility with Light
 
-    /* --- konštruktor ---------------------------------------------- */
+    /* ---------- construction ---------- */
     public Reactor() {
         temperature = 0;
         damage      = 0;
-        running     = false;                // podľa zadania začína vypnutý
+        running     = false;
 
-        normalAnimation  = new Animation("sprites/reactor_on.png",        80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
-        hotAnimation     = new Animation("sprites/reactor_hot.png",       80, 80, 0.05f, Animation.PlayMode.LOOP_PINGPONG);
-        brokenAnimation  = new Animation("sprites/reactor_broken.png",    80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
-        offAnimation     = new Animation("sprites/reactor.png",       80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
+        normalAnimation  = new Animation("sprites/reactor_on.png", 80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
+        hotAnimation     = new Animation("sprites/reactor_hot.png", 80, 80, 0.05f, Animation.PlayMode.LOOP_PINGPONG);
+        brokenAnimation  = new Animation("sprites/reactor_broken.png", 80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
+        offAnimation     = new Animation("sprites/reactor.png", 80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
 
         updateAnimation();
     }
 
-    /* --- getery --------------------------------------------------- */
-    public int getTemperature() { return temperature; }
-    public int getDamage()      { return damage; }
-    public boolean isRunning()  { return running; }
-
-    /* --- zapínanie / vypínanie ------------------------------------ */
+    /* ---------- Switchable ---------- */
+    @Override
     public void turnOn() {
-        if (damage < 100) {          // zničený reaktor už nenaštartuješ
+        if (damage < 100) {
             running = true;
-            updateLightState();
+            updateDevices();
             updateAnimation();
         }
     }
 
+    @Override
     public void turnOff() {
         running = false;
-        updateLightState();
+        updateDevices();
         updateAnimation();
     }
 
-    /* --- teplota -------------------------------------------------- */
+    @Override
+    public boolean isOn() {
+        return running;
+    }
+
+    /* ---------- EnergyConsumer ---------- */
+    @Override
+    public void setPowered(boolean powered) {
+        // Reactor doesn’t consume external power
+    }
+
+    /* ---------- Repairable ---------- */
+    @Override
+    public boolean repair() {
+        if (damage == 0 || damage == 100) return false;
+        damage = Math.max(damage - 50, 0);
+        updateDevices();
+        updateAnimation();
+        return true;
+    }
+
+    /* ---------- temperature ---------- */
     public void increaseTemperature(int increment) {
         if (increment < 0 || damage == 100 || !running) return;
 
-        // zrýchlenie ohrevu podľa poškodenia
         if (damage >= 66)      temperature += Math.ceil(increment * 2.0);
         else if (damage >= 33) temperature += Math.ceil(increment * 1.5);
         else                   temperature += increment;
 
-        // poškodenie
         if (temperature > 2000) {
-            int newDamage = (int)(((temperature - 2000) / 4000.0) * 100);
+            int newDamage = (int) (((temperature - 2000) / 4000.0) * 100);
             damage = Math.min(Math.max(damage, newDamage), 100);
         }
-        if (temperature >= 6000) {     // explózia
+        if (temperature >= 6000) {
             damage = 100;
-            running = false;           // vypne sa pri zničení
+            running = false;
         }
 
-        updateLightState();
+        updateDevices();
         updateAnimation();
     }
 
     public void decreaseTemperature(int decrement) {
         if (decrement < 0 || damage == 100 || !running) return;
-
-        // účinnosť ochladzovania klesá pri poškodení
         if (damage >= 50) temperature -= decrement / 2;
         else              temperature -= decrement;
-
         if (temperature < 0) temperature = 0;
-
         updateAnimation();
     }
 
-    /* --- oprava kladivom ------------------------------------------ */
-    public void repairWith(Hammer hammer) {
-        if (hammer == null || damage == 0 || damage == 100) return;
-
-        hammer.use();                  // spotrebuj kladivo
-        int oldDamage = damage;
-        damage = Math.max(damage - 50, 0);
-
-        // úprava teploty podľa nového poškodenia (invertovaný vzťah)
-        if (damage == 0) temperature = 0;
-        else {
-            int newTemp = (int)(2000 + (damage - 33) * 4000.0 / 67);
-            if (newTemp < temperature) temperature = newTemp;
-        }
-
-        updateLightState();
-        updateAnimation();
+    public int getTemperature() {
+        return temperature;
     }
 
-    /* --- pripojenie svetla --------------------------------------- */
+    public int getDamage() {
+        return damage;
+    }
+
+    /* ---------- device connection ---------- */
+    public void addDevice(EnergyConsumer device) {
+        devices.add(device);
+        updateDevices();
+    }
+
+    public void removeDevice(EnergyConsumer device) {
+        devices.remove(device);
+        updateDevices();
+    }
+
+    /* ---------- legacy Light support ---------- */
     public void addLight(Light light) {
-        connectedLight = light;
-        updateLightState();
+        legacyLight = light;
+        updateDevices();
     }
 
     public void removeLight() {
-        if (connectedLight != null) {
-            connectedLight.setElectricityFlow(false);
-            connectedLight = null;
+        if (legacyLight != null) {
+            legacyLight.setPowered(false);
+            legacyLight = null;
         }
     }
 
-    private void updateLightState() {
-        if (connectedLight != null) {
-            boolean powered = running && damage < 100;
-            connectedLight.setElectricityFlow(powered);
+    /* ---------- helpers ---------- */
+    private void updateDevices() {
+        boolean power = running && damage < 100;
+        // power all registered EnergyConsumer devices
+        for (EnergyConsumer d : devices) {
+            if (d != null) d.setPowered(power);
         }
+        // legacy Light support
+        if (legacyLight != null) legacyLight.setPowered(power);
     }
 
-    /* --- interná aktualizácia animácie --------------------------- */
     private void updateAnimation() {
-        if (damage == 100)            setAnimation(brokenAnimation);
-        else if (!running)            setAnimation(offAnimation);
-        else if (temperature > 4000)  setAnimation(hotAnimation);
-        else                          setAnimation(normalAnimation);
+        if (!running) {
+            setAnimation(offAnimation);
+            return;
+        }
+        if (damage == 100) {
+            setAnimation(brokenAnimation);
+            return;
+        }
+        if (temperature >= 4000) {
+            setAnimation(hotAnimation);
+            return;
+        }
+        setAnimation(normalAnimation);
+    }
+
+    /* ---------- interactions with tools ---------- */
+    public boolean repairWith(Hammer hammer) {
+        if (hammer == null) return false;
+        // Delegate to hammer's own durability logic
+        return hammer.useWith(this);
+    }
+
+    public void extinguishWith(FireExtinguisher extinguisher) {
+        if (extinguisher != null) extinguisher.useWith(this);
     }
 }
