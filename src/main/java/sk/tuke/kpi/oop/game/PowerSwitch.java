@@ -5,41 +5,50 @@ import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.gamelib.graphics.Color;
 
 public class PowerSwitch extends AbstractActor {
-    private Switchable device; // may be null
 
-   //creating switch then connect
-    public PowerSwitch() {
-        this(null);
-    }
+    private Switchable device;
 
     public PowerSwitch(Switchable device) {
         this.device = device;
-        setAnimation(new Animation("sprites/switch.png"));
-        updateTint();
+        Animation switchAnimation = new Animation("sprites/switch.png");
+        setAnimation(switchAnimation);
+        updateColor();
     }
-
 
     public Switchable getDevice() {
         return device;
     }
 
-    public void setDevice(Switchable device) {
-        this.device = device;
-        updateTint();
-    }
-
     public void switchOn() {
-        if (device != null) device.turnOn();
-        updateTint();
+        if (device != null) {
+            device.turnOn();
+            updateColor();
+        }
     }
 
     public void switchOff() {
-        if (device != null) device.turnOff();
-        updateTint();
+        if (device != null) {
+            device.turnOff();
+            updateColor();
+        }
     }
 
-    private void updateTint() {
-        boolean on = (device != null) && device.isOn();
-        getAnimation().setTint(on ? Color.WHITE : Color.GRAY);
+    public void toggle() {
+        if (device != null) {
+            if (device.isOn()) {
+                device.turnOff();
+            } else {
+                device.turnOn();
+            }
+            updateColor();
+        }
+    }
+
+    private void updateColor() {
+        if (device != null && device.isOn()) {
+            getAnimation().setTint(Color.WHITE);
+        } else {
+            getAnimation().setTint(Color.GRAY);
+        }
     }
 }

@@ -1,23 +1,26 @@
 package sk.tuke.kpi.oop.game.tools;
 
 import sk.tuke.kpi.gamelib.graphics.Animation;
-import sk.tuke.kpi.oop.game.Reactor;
+import sk.tuke.kpi.oop.game.items.Collectible;
+import sk.tuke.kpi.oop.game.Repairable; // Corrected import
+import sk.tuke.kpi.gamelib.Actor;
 
-public class Hammer extends BreakableTool<Reactor> {
+public class Hammer extends BreakableTool<Repairable> implements Collectible {
 
     public Hammer() {
-        this(1);
-    }
-
-    protected Hammer(int uses) {
-        super(uses);
+        super(1); // Initial uses for Hammer
         setAnimation(new Animation("sprites/hammer.png"));
     }
 
     @Override
-    public void useWith(Reactor reactor) {
-        super.useWith(reactor);      // consume & maybe remove
-        if (reactor == null) return; // must not throw on null
-        reactor.repair();            // repair()’s boolean return value is ignored by the tool API
+    public void useWith(Repairable actor) {
+        if (actor != null && actor.repair()) {
+            super.useWith(actor); // Decrement remainingUses and remove if 0
+        }
+    }
+
+    @Override
+    public Class<Repairable> getUsingActorClass() {
+        return Repairable.class;
     }
 }

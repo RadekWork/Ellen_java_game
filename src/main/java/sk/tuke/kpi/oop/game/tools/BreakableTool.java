@@ -1,35 +1,40 @@
 package sk.tuke.kpi.oop.game.tools;
 
+import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.Actor;
 import sk.tuke.kpi.gamelib.Scene;
-import sk.tuke.kpi.gamelib.framework.AbstractActor;
-import sk.tuke.kpi.oop.game.Usable;
-
+import sk.tuke.kpi.gamelib.Disposable;
 
 public abstract class BreakableTool<A extends Actor> extends AbstractActor implements Usable<A> {
 
     private int remainingUses;
+    private Disposable disposable;
 
-    protected BreakableTool(int uses) {
-        this.remainingUses = uses;
+    public BreakableTool(int remainingUses) {
+        this.remainingUses = remainingUses;
     }
 
     public int getRemainingUses() {
         return remainingUses;
     }
 
-    protected boolean consumeUse() {
-        if (remainingUses <= 0) return false;
-        remainingUses--;
-        return true;
+    @Override
+    public void useWith(A actor) {
+        if (remainingUses > 0) {
+            remainingUses--;
+            if (remainingUses == 0) {
+                Scene scene = getScene();
+                if (scene != null) {
+                    scene.removeActor(this);
+                }
+            }
+        }
     }
 
     @Override
-    public void useWith(A actor) {
-        if (!consumeUse()) return;               // no-op if already spent
-        if (remainingUses == 0) {                // auto-remove on last use
-            Scene sc = getScene();
-            if (sc != null) sc.removeActor(this);
-        }
+    public void addedToScene(Scene scene) {
+        super.addedToScene(scene);
+        // No specific action needed here for BreakableTool itself,
+        // but subclasses might override this.
     }
 }

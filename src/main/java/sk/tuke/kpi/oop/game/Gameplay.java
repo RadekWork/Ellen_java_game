@@ -3,10 +3,10 @@ package sk.tuke.kpi.oop.game;
 import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.framework.Scenario;
 import sk.tuke.kpi.gamelib.map.MapMarker;
-import sk.tuke.kpi.oop.game.actions.ActionSequence;
-import sk.tuke.kpi.oop.game.actions.InvokeAction;
-import sk.tuke.kpi.oop.game.actions.WaitAction;
-import sk.tuke.kpi.oop.game.actions.WhenAction;
+import sk.tuke.kpi.gamelib.actions.ActionSequence; // Corrected import
+import sk.tuke.kpi.gamelib.actions.Invoke; // Corrected import (using Invoke from core actions)
+import sk.tuke.kpi.gamelib.actions.Wait; // Corrected import
+import sk.tuke.kpi.gamelib.actions.When; // Corrected import
 import sk.tuke.kpi.oop.game.tools.Hammer;
 
 import java.util.Map;
@@ -37,9 +37,9 @@ public class Gameplay extends Scenario {
         }
 
         // Start the first cooler after 5 seconds
-        new ActionSequence<Cooler>(
-            new WaitAction<>(5f),
-            new InvokeAction<>(c -> c.setRunning(true))
+        new ActionSequence<>(
+            new Wait<>(5f),
+            new Invoke<>(cooler1::turnOn) // Corrected to turnOn()
         ).scheduleFor(cooler1);
 
         // Computer powered by reactor1
@@ -59,9 +59,9 @@ public class Gameplay extends Scenario {
         } else {
             scene.addActor(hammer, reactor1.getPosX() + 32, reactor1.getPosY());
         }
-        new WhenAction<Reactor>(
+        new When<>(
             () -> reactor1.getTemperature() >= 3000,
-            new InvokeAction<>(r -> hammer.useWith(r))
+            new Invoke<>(() -> hammer.useWith(reactor1))
         ).scheduleFor(reactor1);
 
         // ---------- Zone 1 (top): reactor-area-2 + cooler-area-2 + cooler-area-3 ----------
@@ -81,7 +81,7 @@ public class Gameplay extends Scenario {
         } else {
             scene.addActor(cooler2, reactor2.getPosX() + 80, reactor2.getPosY());
         }
-        new InvokeAction<Cooler>(c -> c.setRunning(true)).scheduleFor(cooler2);
+        new Invoke<>(cooler2::turnOn).scheduleFor(cooler2); // Corrected to turnOn()
 
         Cooler cooler3 = new Cooler(reactor2);
         MapMarker coolerArea3 = markers.get("cooler-area-3");
@@ -90,6 +90,6 @@ public class Gameplay extends Scenario {
         } else {
             scene.addActor(cooler3, reactor2.getPosX() + 112, reactor2.getPosY() - 48);
         }
-        new InvokeAction<Cooler>(c -> c.setRunning(true)).scheduleFor(cooler3);
+        new Invoke<>(cooler3::turnOn).scheduleFor(cooler3); // Corrected to turnOn()
     }
 }

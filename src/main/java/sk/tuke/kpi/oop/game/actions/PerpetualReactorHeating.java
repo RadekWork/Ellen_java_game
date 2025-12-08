@@ -4,17 +4,18 @@ import sk.tuke.kpi.gamelib.framework.actions.AbstractAction;
 import sk.tuke.kpi.oop.game.Reactor;
 
 public class PerpetualReactorHeating extends AbstractAction<Reactor> {
-    private final int step;
 
-    public PerpetualReactorHeating(int step) {
-        this.step = step;
+    private int increment;
+
+    public PerpetualReactorHeating(int increment) {
+        this.increment = increment;
     }
 
     @Override
     public void execute(float deltaTime) {
         Reactor reactor = getActor();
         if (reactor != null) {
-            reactor.increaseTemperature(step);
+            reactor.increaseTemperature(increment);
         }
     }
 }

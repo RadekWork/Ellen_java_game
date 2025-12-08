@@ -1,62 +1,62 @@
 package sk.tuke.kpi.oop.game;
 
-import org.jetbrains.annotations.NotNull;
 import sk.tuke.kpi.gamelib.Scene;
+import sk.tuke.kpi.gamelib.actions.Invoke;
+import sk.tuke.kpi.gamelib.actions.While; // Corrected import: using While for perpetual loop
+import sk.tuke.kpi.gamelib.actions.ActionSequence; // Import ActionSequence
+import sk.tuke.kpi.gamelib.actions.Wait; // Import Wait
 import sk.tuke.kpi.gamelib.Disposable;
-import sk.tuke.kpi.gamelib.framework.actions.Loop;
-import sk.tuke.kpi.oop.game.actions.InvokeAction;
-import sk.tuke.kpi.oop.game.actions.ActionSequence;
-import sk.tuke.kpi.oop.game.actions.WaitAction;
 
 import java.util.Random;
 
-
 public class DefectiveLight extends Light implements Repairable {
 
-    private final Random rnd = new Random();
-    private Disposable flickerLoop;
-    private boolean temporarilyFixed;
+    private Disposable blinkingAction;
+    private Random random = new Random();
+    private boolean repaired = false;
 
-    private void randomFlick() {
-        if (!temporarilyFixed && isOn() && rnd.nextInt(21) == 1) {
+    public DefectiveLight() {
+        super();
+    }
+
+    @Override
+    public void addedToScene(Scene scene) {
+        super.addedToScene(scene);
+        startBlinking();
+    }
+
+    private void startBlinking() {
+        if (blinkingAction != null) {
+            blinkingAction.dispose();
+        }
+        // Using While action with a predicate that always returns true for a perpetual loop
+        blinkingAction = new While<>(() -> true, new Invoke<>(this::blink)).scheduleFor(this);
+    }
+
+    private void blink() {
+        if (random.nextInt(20) == 0) { // 1 in 20 chance to toggle
             toggle();
         }
     }
 
-    private void startFlicker() {
-        if (flickerLoop != null) flickerLoop.dispose();
-        flickerLoop = new Loop<>(new InvokeAction<>(dl -> randomFlick())).scheduleFor(this);
-    }
-
-    private void stopFlicker() {
-        if (flickerLoop != null) {
-            flickerLoop.dispose();
-            flickerLoop = null;
-        }
-    }
-
-    @Override
-    public void addedToScene(@NotNull Scene scene) {
-        super.addedToScene(scene);
-        startFlicker();
-    }
-
     @Override
     public boolean repair() {
-        if (temporarilyFixed) return false;
-
-        temporarilyFixed = true;
-        stopFlicker();
-
-        // schedule re-flicker after 10 s
-        new ActionSequence<>(
-            new WaitAction<DefectiveLight>(10f),
-            new InvokeAction<DefectiveLight>(dl -> {
-                temporarilyFixed = false;
-                startFlicker();     // <-- ensure flickering resumes
-            })
-        ).scheduleFor(this);
-
-        return true;
+        if (!repaired) {
+            repaired = true;
+            if (blinkingAction != null) {
+                blinkingAction.dispose();
+            }
+            turnOn(); // Turn on after repair
+            // Schedule re-breaking after 10 seconds using ActionSequence and Wait
+            new ActionSequence<>(
+                new Wait<>(10f), // Wait for 10 seconds
+                new Invoke<>(() -> {
+                    repaired = false;
+                    startBlinking();
+                })
+            ).scheduleFor(this);
+            return true;
+        }
+        return false;
     }
 }

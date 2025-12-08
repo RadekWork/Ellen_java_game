@@ -1,29 +1,30 @@
 package sk.tuke.kpi.oop.game;
 
 import sk.tuke.kpi.gamelib.Scene;
-import sk.tuke.kpi.gamelib.framework.actions.Loop;
-import sk.tuke.kpi.oop.game.actions.InvokeAction;
+import sk.tuke.kpi.gamelib.actions.Invoke;
+import sk.tuke.kpi.gamelib.actions.While; // Corrected import: using While for perpetual loop
 import sk.tuke.kpi.gamelib.graphics.Animation;
 
 
-public class SmartCooler extends Cooler implements Switchable, EnergyConsumer, Repairable {
+public class SmartCooler extends Cooler implements Switchable, EnergyConsumer, Repairable { // Re-added interfaces as SmartCooler implements them directly
 
-    private final Reactor reactor;      // explicit reference for control loop
-    private boolean powered = false;    // from EnergyConsumer
-    private boolean switchedOn = false; // switch state (independent of power)
+    private final Reactor reactor;
+    private boolean powered = false;
+    private boolean smartCoolerSwitchedOn = false; // To distinguish from super.on
 
     public SmartCooler(Reactor reactor) {
         super(reactor);
         this.reactor = reactor;
         // Distinct sprite for smart cooler to avoid null animation
         setAnimation(new Animation("sprites/fan.png", 32, 32, 0f, Animation.PlayMode.LOOP_PINGPONG));
+        super.turnOff(); // Ensure Cooler is off initially
     }
 
     @Override
     public void addedToScene(Scene scene) {
         super.addedToScene(scene);
         // Periodically check reactor temperature and auto-toggle the switch.
-        new Loop<>(new InvokeAction<SmartCooler>(s -> s.autocontrol())).scheduleFor(this);
+        new While<>(() -> true, new Invoke<>(this::autocontrol)).scheduleFor(this); // Using While for perpetual loop
     }
 
     // Auto control with hysteresis: ON > 2500, OFF < 1500
@@ -31,41 +32,47 @@ public class SmartCooler extends Cooler implements Switchable, EnergyConsumer, R
         if (reactor == null) return;
         int t = reactor.getTemperature();
         if (t > 2500) {
-            turnOn();
+            turnOn(); // Call SmartCooler's turnOn
         } else if (t < 1500) {
-            turnOff();
+            turnOff(); // Call SmartCooler's turnOff
         }
         // between 1500–2500 keep current state (hysteresis)
     }
 
-    // ---------- Switchable ----------
+    // ---------- Switchable (overridden from Cooler) ----------
     @Override
     public void turnOn() {
-        switchedOn = true;
-        // run only if we have power
-        setRunning(powered);
+        smartCoolerSwitchedOn = true;
+        updateCoolerState();
     }
 
     @Override
     public void turnOff() {
-        switchedOn = false;
-        setRunning(false);
+        smartCoolerSwitchedOn = false;
+        updateCoolerState();
     }
 
     @Override
     public boolean isOn() {
-        return switchedOn;
+        return smartCoolerSwitchedOn;
     }
 
-    // ------- EnergyConsumer ----
+    // ------- EnergyConsumer (implemented directly by SmartCooler) ----
     @Override
     public void setPowered(boolean powered) {
         this.powered = powered;
-        // running depends on both power and switch
-        setRunning(powered && switchedOn);
+        updateCoolerState();
     }
 
-    // ------ Repairable -----
+    private void updateCoolerState() {
+        if (powered && smartCoolerSwitchedOn) {
+            super.turnOn(); // Turn on the fan animation and internal 'on' state of Cooler
+        } else {
+            super.turnOff(); // Turn off the fan animation and internal 'on' state of Cooler
+        }
+    }
+
+    // ------ Repairable (implemented directly by SmartCooler) -----
     @Override
     public boolean repair() {
         // Nothing to fix for this cooler in current assignment

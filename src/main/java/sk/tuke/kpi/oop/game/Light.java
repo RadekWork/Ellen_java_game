@@ -3,58 +3,52 @@ package sk.tuke.kpi.oop.game;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 
-public class Light extends AbstractActor implements Switchable, EnergyConsumer, Repairable {
+public class Light extends AbstractActor implements Switchable, EnergyConsumer {
 
-    private boolean isOn;
-    private boolean isPowered;
-    private boolean wasJustRepaired = false;   // for DefectiveLight extension
+    private boolean electricityFlow = false;
+    private boolean on = false;
+    private Animation lightOnAnimation;
+    private Animation lightOffAnimation;
 
     public Light() {
-        isOn = false;
-        isPowered = false;
-        updateAnimation();
+        lightOnAnimation = new Animation("sprites/light_on.png");
+        lightOffAnimation = new Animation("sprites/light_off.png");
+        setAnimation(lightOffAnimation);
     }
 
-    /* ---------- Switchable ---------- */
-    @Override
-    public void turnOn()  { isOn = true;  updateAnimation(); }
-
-    @Override
-    public void turnOff() { isOn = false; updateAnimation(); }
-
-    @Override
-    public boolean isOn() { return isOn; }
-
-    /** Used by DefectiveLight to flicker */
     public void toggle() {
-        if (isOn) turnOff();
-        else      turnOn();
-    }
-
-    /* ---------- EnergyConsumer ---------- */
-    @Override
-    public void setPowered(boolean powered) {
-        isPowered = powered;
+        on = !on;
         updateAnimation();
     }
 
-    /* ---------- Repairable ---------- */
     @Override
-    public boolean repair() {
-        if (wasJustRepaired) return false;
-        wasJustRepaired = true;
-        isOn = true;
-        isPowered = true;
+    public void setPowered(boolean electricityFlow) {
+        this.electricityFlow = electricityFlow;
         updateAnimation();
-        return true;
     }
 
-    /* ---------- helper ---------- */
     private void updateAnimation() {
-        if (isOn && isPowered) setAnimation(new Animation("sprites/light_on.png"));
-        else                   setAnimation(new Animation("sprites/light_off.png"));
+        if (on && electricityFlow) {
+            setAnimation(lightOnAnimation);
+        } else {
+            setAnimation(lightOffAnimation);
+        }
     }
 
-    /* ---------- for DefectiveLight override ---------- */
-    protected void resetRepairFlag() { wasJustRepaired = false; }
+    @Override
+    public void turnOn() {
+        on = true;
+        updateAnimation();
+    }
+
+    @Override
+    public void turnOff() {
+        on = false;
+        updateAnimation();
+    }
+
+    @Override
+    public boolean isOn() {
+        return on;
+    }
 }

@@ -1,62 +1,153 @@
 package sk.tuke.kpi.oop.game;
 
-import sk.tuke.kpi.gamelib.Disposable;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
-import sk.tuke.kpi.oop.game.actions.PerpetualReactorHeating;
+import sk.tuke.kpi.gamelib.Scene;
 
 import java.util.HashSet;
 import java.util.Set;
 
-public class Reactor extends AbstractActor implements Switchable, EnergyConsumer, Repairable {
+public class Reactor extends AbstractActor implements Switchable, Repairable {
 
-    /* ---------- state ---------- */
-    private int temperature;      // 0 .. 6000
-    private int damage;           // 0 .. 100
-    private boolean running;      // on / off
-
-    /* ---------- animations ---------- */
-    private final Animation normalAnimation;
-    private final Animation hotAnimation;
-    private final Animation brokenAnimation;
-    private final Animation offAnimation;
-
-    /* ---------- energy consumers ---------- */
-    private final Set<EnergyConsumer> devices = new HashSet<>();
-    private Light legacyLight;   // optional backward compatibility
-
-    /* ---------- heating action ---------- */
-    private Disposable heatingAction; // scheduled PerpetualReactorHeating
+    private int temperature;
+    private int damage;
+    private Animation normalAnimation;
+    private Animation hotAnimation;
+    private Animation brokenAnimation;
+    private Animation offAnimation;
+    private Animation extinguishedAnimation; // New animation for extinguished state
+    private boolean running;
+    private Set<EnergyConsumer> devices;
 
     public Reactor() {
         temperature = 0;
         damage = 0;
         running = false;
+        devices = new HashSet<>();
 
         normalAnimation = new Animation("sprites/reactor_on.png", 80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
         hotAnimation = new Animation("sprites/reactor_hot.png", 80, 80, 0.05f, Animation.PlayMode.LOOP_PINGPONG);
         brokenAnimation = new Animation("sprites/reactor_broken.png", 80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
         offAnimation = new Animation("sprites/reactor.png", 80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
+        extinguishedAnimation = new Animation("sprites/reactor_extinguished.png", 80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG); // Initialize new animation
 
-        updateAnimation();
+        setAnimation(offAnimation); // Reactor starts in off state
     }
 
-    // -------- Switchable --------
+    public int getTemperature() {
+        return temperature;
+    }
+
+    public int getDamage() {
+        return damage;
+    }
+
+    public void increaseTemperature(int increment) {
+        if (increment < 0 || damage == 100 || !running) {
+            return;
+        }
+
+        float effectiveIncrement = increment;
+        if (damage >= 33 && damage < 66) {
+            effectiveIncrement *= 1.5;
+        } else if (damage >= 66) {
+            effectiveIncrement *= 2;
+        }
+
+        temperature += Math.ceil(effectiveIncrement);
+
+        if (temperature > 2000) {
+            int newDamage = (int) Math.floor((temperature - 2000) / 40.0);
+            if (newDamage > damage) {
+                damage = newDamage;
+            }
+        }
+
+        if (temperature >= 6000) {
+            damage = 100;
+            turnOff(); // Reactor is destroyed, turn off
+        }
+
+        updateAnimation();
+        updatePoweredDevices();
+    }
+
+    public void decreaseTemperature(int decrement) {
+        if (decrement < 0 || damage == 100 || !running) {
+            return;
+        }
+
+        if (damage >= 50) {
+            decrement /= 2;
+        }
+
+        temperature -= decrement;
+        if (temperature < 0) {
+            temperature = 0;
+        }
+
+        updateAnimation();
+        updatePoweredDevices();
+    }
+
+    private void updateAnimation() {
+        if (damage == 100) {
+            setAnimation(brokenAnimation);
+            brokenAnimation.play();
+            normalAnimation.stop();
+            hotAnimation.stop();
+            offAnimation.stop();
+            extinguishedAnimation.stop(); // Stop extinguished animation
+        } else if (temperature >= 4000) {
+            setAnimation(hotAnimation);
+            hotAnimation.play();
+            normalAnimation.stop();
+            brokenAnimation.stop();
+            offAnimation.stop();
+            extinguishedAnimation.stop(); // Stop extinguished animation
+        } else if (running) {
+            setAnimation(normalAnimation);
+            normalAnimation.play();
+            hotAnimation.stop();
+            brokenAnimation.stop();
+            offAnimation.stop();
+            extinguishedAnimation.stop(); // Stop extinguished animation
+        } else {
+            setAnimation(offAnimation);
+            offAnimation.play();
+            normalAnimation.stop();
+            hotAnimation.stop();
+            brokenAnimation.stop();
+            extinguishedAnimation.stop(); // Stop extinguished animation
+        }
+
+        // Doplňujúca úloha A.2: rýchlosť pulzovania animácie závisí od poškodenia
+        if (damage < 33) {
+            normalAnimation.setFrameDuration(0.1f);
+            hotAnimation.setFrameDuration(0.05f);
+        } else if (damage < 66) {
+            normalAnimation.setFrameDuration(0.05f);
+            hotAnimation.setFrameDuration(0.025f);
+        } else {
+            normalAnimation.setFrameDuration(0.025f);
+            hotAnimation.setFrameDuration(0.0125f);
+        }
+    }
+
     @Override
     public void turnOn() {
         if (damage < 100) {
             running = true;
-            updateDevices();
-            scheduleHeatingIfNeeded();      // ensure background heating gets scheduled
             updateAnimation();
+            updatePoweredDevices();
         }
     }
 
     @Override
     public void turnOff() {
         running = false;
-        updateDevices();
         updateAnimation();
+        updatePoweredDevices();
     }
 
     @Override
@@ -64,137 +155,66 @@ public class Reactor extends AbstractActor implements Switchable, EnergyConsumer
         return running;
     }
 
-    // -------- EnergyConsumer (ignored; reactor is a source here) --------
-    @Override
-    public void setPowered(boolean powered) { }
-
-    // -------- Repairable --------
     @Override
     public boolean repair() {
-        if (damage == 0 || damage == 100) return false;
+        if (damage > 0 && damage < 100) {
+            damage -= 50;
+            if (damage < 0) {
+                damage = 0;
+            }
+            updateAnimation();
 
-        damage = Math.max(damage - 50, 0);
-
-
-        if (temperature > 2000) {
-            temperature = 2000 + damage * 40;
+            // Doplňujúca úloha A.1 (Cvičenie 2): úprava teploty pri oprave
+            int oldTemperature = temperature;
+            if (damage == 0) {
+                temperature = 0;
+            } else {
+                int newTemperature = damage * 40 + 2000;
+                if (newTemperature < oldTemperature) {
+                    temperature = newTemperature;
+                }
+            }
+            return true;
         }
-
-        updateDevices();
-        updateAnimation();
-        return true;
+        return false;
     }
 
-    // -------- temperature control --------
-    public void increaseTemperature(int increment) {
-        if (increment < 0 || damage == 100 || !running) return;
-
-        if (damage >= 66)      temperature += (int) Math.ceil(increment * 2.0);
-        else if (damage >= 33) temperature += (int) Math.ceil(increment * 1.5);
-        else                   temperature += increment;
-
-        if (temperature > 2000) {
-            int newDamage = (temperature - 2000) / 40;
-            if (newDamage > damage) damage = Math.min(newDamage, 100);
-        }
-
-        if (temperature >= 6000) {
-            damage = 100;
-            running = false;
-        }
-
-        if (damage == 100) {
-            updateDevices(); // ensure consumers lose power
-        }
-        updateAnimation();
-    }
-    public boolean extinguish() {
-        if (damage == 100) return false;
-
-        int before = temperature;
-
-        temperature = Math.max(0, temperature - 400);
-
-        updateAnimation();
-        return temperature < before;
+    // New method for extinguishing the reactor
+    public void extinguish() {
+        temperature = 4000;
+        setAnimation(extinguishedAnimation);
+        extinguishedAnimation.play();
+        normalAnimation.stop();
+        hotAnimation.stop();
+        brokenAnimation.stop();
+        offAnimation.stop();
+        updatePoweredDevices(); // Update devices as reactor state changed
     }
 
-    public void decreaseTemperature(int decrement) {
-        if (decrement < 0 || damage == 100 || !running) return;
-        if (damage >= 50) temperature -= decrement / 2;
-        else              temperature -= decrement;
-        if (temperature < 0) temperature = 0;
-        updateAnimation();
-    }
-
-    public int getTemperature() {
-        return temperature;
-    }
-
-    @SuppressWarnings("unused")
-    public int getDamage() {
-        return damage;
-    }
-
-    // ----- device connection --------
     public void addDevice(EnergyConsumer device) {
         devices.add(device);
-        updateDevices();
+        if (running && damage < 100) {
+            device.setPowered(true);
+        } else {
+            device.setPowered(false);
+        }
     }
 
-    @SuppressWarnings("unused")
     public void removeDevice(EnergyConsumer device) {
-        if (device != null) device.setPowered(false); // notify immediately
         devices.remove(device);
-        updateDevices();
+        device.setPowered(false);
     }
 
-    @SuppressWarnings("unused")
-    public void addLight(Light light) {
-        legacyLight = light;
-        updateDevices();
-    }
-
-    @SuppressWarnings("unused")
-    public void removeLight() {
-        if (legacyLight != null) {
-            legacyLight.setPowered(false);
-            legacyLight = null;
+    private void updatePoweredDevices() {
+        boolean powered = running && damage < 100;
+        for (EnergyConsumer device : devices) {
+            device.setPowered(powered);
         }
     }
 
-    // ----- helpers --------
-    private void updateDevices() {
-        boolean power = running && damage < 100;
-        for (EnergyConsumer d : devices) {
-            if (d != null) d.setPowered(power);
-        }
-        if (legacyLight != null) legacyLight.setPowered(power);
+    @Override
+    public void addedToScene(Scene scene) {
+        super.addedToScene(scene);
+        // new PerpetualReactorHeating(1).scheduleFor(this); // This will be handled by scenario
     }
-
-    private void updateAnimation() {
-        if (damage == 100) { setAnimation(brokenAnimation); return; }
-        if (!running)      { setAnimation(offAnimation);    return; }
-        if (temperature >= 4000) { setAnimation(hotAnimation); return; }
-        setAnimation(normalAnimation);
-    }
-
-    private void scheduleHeatingIfNeeded() {
-        // pass required step parameter (1) to the action constructor
-        if (heatingAction == null && getScene() != null && running && temperature < 4000 && damage < 33) {
-            heatingAction = new PerpetualReactorHeating(1).scheduleFor(this); // <-- fixed
-        }
-    }
-
-    // --- optional tool helpers (compatibility only) ---
-    @SuppressWarnings("unused")
-    public void repairWith(sk.tuke.kpi.oop.game.tools.Hammer hammer) {
-        if (hammer != null) hammer.useWith(this);
-    }
-
-    @SuppressWarnings("unused")
-    public void extinguishWith(sk.tuke.kpi.oop.game.tools.FireExtinguisher extinguisher) {
-        if (extinguisher != null) extinguisher.useWith(this);
-    }
-
 }
