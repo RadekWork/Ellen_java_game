@@ -17,9 +17,9 @@ import sk.tuke.kpi.oop.game.behaviours.RandomlyMoving;
 
 public class Alien extends AbstractActor implements Movable, Alive, Enemy {
 
-    protected Health health;
+    private Health health; // Changed to private
     private int speed = 1;
-    protected Disposable runningAction;
+    private Disposable runningAction; // Changed to private
     private Behaviour<? super Alien> behaviour;
 
     public Alien() {
