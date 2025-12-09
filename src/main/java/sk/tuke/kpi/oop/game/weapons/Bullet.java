@@ -7,7 +7,7 @@ import sk.tuke.kpi.gamelib.Actor; // Import Actor
 
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Movable;
-import sk.tuke.kpi.oop.game.Alive;
+import sk.tuke.kpi.oop.game.Alive; // Corrected import to top-level package
 
 public class Bullet extends AbstractActor implements Movable, Fireable {
 

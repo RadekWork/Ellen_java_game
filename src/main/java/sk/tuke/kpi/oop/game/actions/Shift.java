@@ -1,14 +1,17 @@
 package sk.tuke.kpi.oop.game.actions;
 
 import sk.tuke.kpi.gamelib.framework.actions.AbstractAction;
-
 import sk.tuke.kpi.oop.game.Keeper;
 
-public class Shift extends AbstractAction<Keeper> {
+public class Shift<K extends Keeper> extends AbstractAction<K> {
+
+    public Shift() {
+        // constructor
+    }
 
     @Override
     public void execute(float deltaTime) {
-        Keeper keeper = getActor();
+        K keeper = getActor();
         if (keeper == null) {
             setDone(true);
             return;
@@ -16,10 +19,5 @@ public class Shift extends AbstractAction<Keeper> {
 
         keeper.getBackpack().shift();
         setDone(true);
-    }
-
-    @Override
-    public void reset() {
-        // No state to reset for this one-shot action
     }
 }

@@ -6,39 +6,42 @@ import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.map.MapTile;
 import sk.tuke.kpi.gamelib.messages.Topic;
 
-import sk.tuke.kpi.oop.game.tools.Usable;
+import sk.tuke.kpi.oop.game.items.Usable; // Corrected import
 import sk.tuke.kpi.gamelib.Actor;
 
+/**
+ * Trieda reprezentujúca dvere v hre.
+ */
 public class Door extends AbstractActor implements Openable, Usable<Actor> {
 
     public static final Topic<Door> DOOR_OPENED = Topic.create("door opened", Door.class);
     public static final Topic<Door> DOOR_CLOSED = Topic.create("door closed", Door.class);
 
     public enum Orientation {
-        HORIZONTAL,
-        VERTICAL
+        VERTICAL,
+        HORIZONTAL
     }
 
     private boolean open;
-    private Orientation orientation;
-    private Animation openAnimation;
-    private Animation closeAnimation;
+    private final Orientation orientation;
+    private final Animation openAnimation;
+    private final Animation closeAnimation;
 
     public Door(String name, Orientation orientation) {
         super(name);
         this.open = false;
         this.orientation = orientation;
 
-        // Using "switch.png" as a placeholder for missing door sprites
+        // Používa "switch.png" ako zástupný sprite pre chýbajúce sprity dverí.
         if (orientation == Orientation.VERTICAL) {
             openAnimation = new Animation("sprites/switch.png", 16, 32, 0.1f, Animation.PlayMode.ONCE);
             closeAnimation = new Animation("sprites/switch.png", 16, 32, 0.1f, Animation.PlayMode.ONCE_REVERSED);
-        } else {
+        } else { // HORIZONTAL
             openAnimation = new Animation("sprites/switch.png", 32, 16, 0.1f, Animation.PlayMode.ONCE);
             closeAnimation = new Animation("sprites/switch.png", 32, 16, 0.1f, Animation.PlayMode.ONCE_REVERSED);
         }
         setAnimation(closeAnimation);
-        closeAnimation.stop(); // Start with closed animation stopped at the end
+        closeAnimation.stop(); // Dvere začínajú zatvorené a animácia je zastavená na konci.
     }
 
     @Override
@@ -47,11 +50,11 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
             open = true;
             setAnimation(openAnimation);
             openAnimation.play();
-            openAnimation.setPlayMode(Animation.PlayMode.ONCE);
-            updateTiles(MapTile.Type.CLEAR);
+            openAnimation.setPlayMode(Animation.PlayMode.ONCE); // Animácia sa prehrá raz.
+            updateTiles(MapTile.Type.CLEAR); // Zmení dlaždice na priechodné.
             Scene scene = getScene();
             if (scene != null) {
-                scene.getMessageBus().publish(DOOR_OPENED, this);
+                scene.getMessageBus().publish(DOOR_OPENED, this); // Publikuje správu o otvorení dverí.
             }
         }
     }
@@ -62,11 +65,11 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
             open = false;
             setAnimation(closeAnimation);
             closeAnimation.play();
-            closeAnimation.setPlayMode(Animation.PlayMode.ONCE_REVERSED);
-            updateTiles(MapTile.Type.WALL);
+            closeAnimation.setPlayMode(Animation.PlayMode.ONCE_REVERSED); // Animácia sa prehrá raz reverzne.
+            updateTiles(MapTile.Type.WALL); // Zmení dlaždice na steny.
             Scene scene = getScene();
             if (scene != null) {
-                scene.getMessageBus().publish(DOOR_CLOSED, this);
+                scene.getMessageBus().publish(DOOR_CLOSED, this); // Publikuje správu o zatvorení dverí.
             }
         }
     }
@@ -78,6 +81,7 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
 
     @Override
     public void useWith(Actor actor) {
+        // Prepína stav dverí (otvorené/zatvorené).
         if (open) {
             close();
         } else {
@@ -90,6 +94,11 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
         return Actor.class;
     }
 
+    /**
+     * Aktualizuje typ dlaždíc, ktoré dvere pokrývajú (stena/priechodné).
+     *
+     * @param type Nový typ dlaždice.
+     */
     private void updateTiles(MapTile.Type type) {
         Scene scene = getScene();
         if (scene != null) {
@@ -108,6 +117,6 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
     @Override
     public void addedToScene(Scene scene) {
         super.addedToScene(scene);
-        updateTiles(MapTile.Type.WALL); // Initially closed
+        updateTiles(MapTile.Type.WALL); // Dvere sú po pridaní do scény zatvorené (stena).
     }
 }

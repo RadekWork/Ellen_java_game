@@ -2,99 +2,105 @@ package sk.tuke.kpi.oop.game.actions;
 
 import sk.tuke.kpi.gamelib.framework.actions.AbstractAction;
 import sk.tuke.kpi.gamelib.Scene;
-import sk.tuke.kpi.gamelib.Disposable;
 
 import sk.tuke.kpi.oop.game.Armed;
 import sk.tuke.kpi.oop.game.weapons.Fireable;
 import sk.tuke.kpi.oop.game.weapons.Firearm;
 import sk.tuke.kpi.oop.game.Direction;
-import sk.tuke.kpi.oop.game.Movable; // Import Movable
+import sk.tuke.kpi.oop.game.Movable;
 
-public class Fire extends AbstractAction<Armed> {
+/**
+ * Akcia, ktorá zabezpečuje vystrelenie náboja z ozbrojeného aktéra.
+ *
+ * @param <A> Typ ozbrojeného aktéra, ktorý vykonáva akciu.
+ */
+public class Fire<A extends Armed> extends AbstractAction<A> {
 
     public Fire() {
-        // No specific parameters needed, as it uses the Armed actor's firearm
+        // Konštruktor akcie Fire.
     }
 
     @Override
     public void execute(float deltaTime) {
-        Armed actor = getActor();
+        A actor = getActor();
+        // Ak nie je priradený žiadny aktér, akcia je hotová.
         if (actor == null) {
             setDone(true);
             return;
         }
 
         Firearm firearm = actor.getFirearm();
+        // Ak aktér nemá zbraň, akcia je hotová.
         if (firearm == null) {
             setDone(true);
             return;
         }
 
         Fireable bullet = firearm.fire();
+        // Ak sa podarilo vystreliť náboj (zbraň mala náboje).
         if (bullet != null) {
             Scene scene = actor.getScene();
+            // Ak je aktér v scéne, pridáme náboj do scény a naplánujeme jeho pohyb.
             if (scene != null) {
-                // Calculate bullet's initial position based on shooter's position and direction
-                int shooterX = actor.getPosX();
-                int shooterY = actor.getPosY();
-                int shooterWidth = actor.getWidth();
-                int shooterHeight = actor.getHeight();
-                int bulletWidth = bullet.getWidth();
-                int bulletHeight = bullet.getHeight();
-
-                Direction direction = Direction.fromAngle(actor.getAnimation().getRotation());
-
-                int bulletX = shooterX;
-                int bulletY = shooterY;
-
-                switch (direction) {
-                    case NORTH:
-                        bulletY = shooterY + shooterHeight;
-                        break;
-                    case SOUTH:
-                        bulletY = shooterY - bulletHeight;
-                        break;
-                    case EAST:
-                        bulletX = shooterX + shooterWidth;
-                        break;
-                    case WEST:
-                        bulletX = shooterX - bulletWidth;
-                        bulletY = shooterY + bulletHeight; // Adjusted for consistency
-                        break;
-                    case NORTH_EAST:
-                        bulletX = shooterX + shooterWidth;
-                        bulletY = shooterY + shooterHeight;
-                        break;
-                    case NORTH_WEST:
-                        bulletX = shooterX - bulletWidth;
-                        bulletY = shooterY + shooterHeight;
-                        break;
-                    case SOUTH_EAST:
-                        bulletX = shooterX + shooterWidth;
-                        bulletY = shooterY - bulletHeight;
-                        break;
-                    case SOUTH_WEST:
-                        bulletX = shooterX - bulletWidth;
-                        bulletY = shooterY - bulletHeight;
-                        break;
-                    default:
-                        // If no specific direction, place bullet at shooter's center
-                        bulletX = shooterX + (shooterWidth / 2) - (bulletWidth / 2);
-                        bulletY = shooterY + (shooterHeight / 2) - (bulletHeight / 2);
-                        break;
-                }
-
-                bullet.setPosition(bulletX, bulletY);
-                scene.addActor(bullet);
-                // Explicitly provide the generic type argument Movable
-                new Move<Movable>(direction, 1000).scheduleFor((Movable) bullet); // Move for a long duration
+                spawnBullet(scene, actor, bullet);
             }
         }
-        setDone(true);
+        setDone(true); // Akcia je jednorazová, po vykonaní je hotová.
     }
 
-    @Override
-    public void reset() {
-        // No state to reset for this one-shot action
+    /**
+     * Pomocná metóda na umiestnenie a naplánovanie pohybu náboja v scéne.
+     *
+     * @param scene Scéna, do ktorej sa náboj pridá.
+     * @param shooter Aktér, ktorý vystrelil.
+     * @param bullet Vystrelený náboj.
+     */
+    private void spawnBullet(Scene scene, A shooter, Fireable bullet) {
+        // Určí smer náboja na základe rotácie strelca.
+        Direction direction = Direction.fromAngle(shooter.getAnimation().getRotation());
+        // Vypočíta počiatočnú pozíciu náboja.
+        int bulletX = calculateBulletX(shooter, bullet, direction);
+        int bulletY = calculateBulletY(shooter, bullet, direction);
+
+        bullet.setPosition(bulletX, bulletY);
+        scene.addActor(bullet);
+        // Naplánuje nekonečný pohyb náboja v danom smere.
+        new Move<>(direction, Float.MAX_VALUE).scheduleFor((Movable) bullet);
+    }
+
+    /**
+     * Vypočíta počiatočnú X-ovú súradnicu náboja.
+     *
+     * @param shooter Aktér, ktorý vystrelil.
+     * @param bullet Vystrelený náboj.
+     * @param direction Smer streľby.
+     * @return Počiatočná X-ová súradnica náboja.
+     */
+    private int calculateBulletX(A shooter, Fireable bullet, Direction direction) {
+        if (direction == Direction.EAST || direction == Direction.NORTH_EAST || direction == Direction.SOUTH_EAST) {
+            return shooter.getPosX() + shooter.getWidth();
+        } else if (direction == Direction.WEST || direction == Direction.NORTH_WEST || direction == Direction.SOUTH_WEST) {
+            return shooter.getPosX() - bullet.getWidth();
+        } else {
+            return shooter.getPosX() + (shooter.getWidth() / 2) - (bullet.getWidth() / 2);
+        }
+    }
+
+    /**
+     * Vypočíta počiatočnú Y-ovú súradnicu náboja.
+     *
+     * @param shooter Aktér, ktorý vystrelil.
+     * @param bullet Vystrelený náboj.
+     * @param direction Smer streľby.
+     * @return Počiatočná Y-ová súradnica náboja.
+     */
+    private int calculateBulletY(A shooter, Fireable bullet, Direction direction) {
+        if (direction == Direction.NORTH || direction == Direction.NORTH_EAST || direction == Direction.NORTH_WEST) {
+            return shooter.getPosY() + shooter.getHeight();
+        } else if (direction == Direction.SOUTH || direction == Direction.SOUTH_EAST || direction == Direction.SOUTH_WEST) {
+            return shooter.getPosY() - bullet.getHeight();
+        } else {
+            return shooter.getPosY() + (shooter.getHeight() / 2) - (bullet.getHeight() / 2);
+        }
     }
 }

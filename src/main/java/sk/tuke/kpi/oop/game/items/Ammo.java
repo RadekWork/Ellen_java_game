@@ -1,8 +1,8 @@
 package sk.tuke.kpi.oop.game.items;
 
 import sk.tuke.kpi.gamelib.graphics.Animation;
-import sk.tuke.kpi.oop.game.Armed;
-import sk.tuke.kpi.oop.game.tools.Usable;
+import sk.tuke.kpi.oop.game.Armed; // Corrected import to top-level package
+import sk.tuke.kpi.oop.game.items.Usable; // Corrected import
 
 public class Ammo extends AbstractCollectible implements Usable<Armed> {
 

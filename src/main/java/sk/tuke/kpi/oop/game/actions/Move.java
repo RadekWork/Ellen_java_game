@@ -1,17 +1,18 @@
 package sk.tuke.kpi.oop.game.actions;
 
-import sk.tuke.kpi.gamelib.framework.actions.AbstractAction;
+import sk.tuke.kpi.gamelib.actions.Action; // Import Action interface
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Movable;
 import sk.tuke.kpi.gamelib.Scene;
 
-public class Move<T extends Movable> extends AbstractAction<T> {
+public class Move<T extends Movable> implements Action<T> { // Implement Action directly
 
     private Direction direction;
     private float duration;
     private float timeElapsed;
     private boolean isDone;
     private boolean started;
+    private T actor; // Manually manage actor reference
 
     public Move(Direction direction, float duration) {
         this.direction = direction;
@@ -31,8 +32,7 @@ public class Move<T extends Movable> extends AbstractAction<T> {
             return;
         }
 
-        T actor = getActor();
-        if (actor == null) {
+        if (actor == null) { // Check if actor is assigned
             isDone = true;
             return;
         }
@@ -60,7 +60,6 @@ public class Move<T extends Movable> extends AbstractAction<T> {
             if (scene.getMap().intersectsWithWall(actor)) {
                 actor.setPosition(originalX, originalY); // Revert position
                 actor.collidedWithWall();
-                // Don't stop the entire Move action, just this frame's movement
             }
         } else {
             actor.setPosition(newX, newY);
@@ -82,11 +81,21 @@ public class Move<T extends Movable> extends AbstractAction<T> {
         timeElapsed = 0;
         isDone = false;
         started = false;
+        actor = null; // Reset actor reference as well
+    }
+
+    @Override
+    public T getActor() { // Implement getActor
+        return actor;
+    }
+
+    @Override
+    public void setActor(T actor) { // Implement setActor
+        this.actor = actor;
     }
 
     public void stop() {
         if (!isDone) {
-            T actor = getActor();
             if (actor != null) {
                 actor.stoppedMoving();
             }
