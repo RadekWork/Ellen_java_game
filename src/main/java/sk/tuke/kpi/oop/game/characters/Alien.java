@@ -12,8 +12,6 @@ import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Movable;
 import sk.tuke.kpi.oop.game.behaviours.Behaviour;
 import sk.tuke.kpi.oop.game.behaviours.RandomlyMoving;
-import sk.tuke.kpi.oop.game.Alive; // Corrected import
-import sk.tuke.kpi.oop.game.Enemy; // Corrected import
 
 /**
  * Trieda reprezentujúca votrelca v hre.

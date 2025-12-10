@@ -32,16 +32,16 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
         this.open = false;
         this.orientation = orientation;
 
-        // Používa "switch.png" ako zástupný sprite pre chýbajúce sprity dverí.
+        // Use sprite animations for vertical and horizontal doors
         if (orientation == Orientation.VERTICAL) {
-            openAnimation = new Animation("sprites/switch.png", 16, 32, 0.1f, Animation.PlayMode.ONCE);
-            closeAnimation = new Animation("sprites/switch.png", 16, 32, 0.1f, Animation.PlayMode.ONCE_REVERSED);
+            openAnimation = new Animation("sprites/vdoor.png", 16, 32, 0.1f, Animation.PlayMode.ONCE);
+            closeAnimation = new Animation("sprites/vdoor.png", 16, 32, 0.1f, Animation.PlayMode.ONCE_REVERSED);
         } else { // HORIZONTAL
-            openAnimation = new Animation("sprites/switch.png", 32, 16, 0.1f, Animation.PlayMode.ONCE);
-            closeAnimation = new Animation("sprites/switch.png", 32, 16, 0.1f, Animation.PlayMode.ONCE_REVERSED);
+            openAnimation = new Animation("sprites/hdoor.png", 32, 16, 0.1f, Animation.PlayMode.ONCE);
+            closeAnimation = new Animation("sprites/hdoor.png", 32, 16, 0.1f, Animation.PlayMode.ONCE_REVERSED);
         }
         setAnimation(closeAnimation);
-        closeAnimation.stop(); // Dvere začínajú zatvorené a animácia je zastavená na konci.
+        closeAnimation.stop(); // Doors start closed with animation stopped at the end.
     }
 
     @Override

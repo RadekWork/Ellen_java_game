@@ -66,6 +66,7 @@ public class Move<T extends Movable> implements Action<T> { // Implement Action 
             actor.setPosition(newX, newY);
         }
 
+        // Check if action should be finished
         // If duration is zero or effectively zero, finish after a single execution
         if (duration <= EPS) {
             actor.stoppedMoving();
@@ -74,7 +75,7 @@ public class Move<T extends Movable> implements Action<T> { // Implement Action 
         }
 
         // For non-zero duration use epsilon comparison
-        if (timeElapsed + EPS >= duration) {
+        if (timeElapsed >= duration - EPS) {
             actor.stoppedMoving();
             isDone = true;
         }
@@ -90,7 +91,6 @@ public class Move<T extends Movable> implements Action<T> { // Implement Action 
         timeElapsed = 0;
         isDone = false;
         started = false;
-        actor = null; // Reset actor reference as well
     }
 
     @Override

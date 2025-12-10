@@ -1,9 +1,7 @@
 package sk.tuke.kpi.oop.game.items;
 
 import sk.tuke.kpi.gamelib.graphics.Animation;
-import sk.tuke.kpi.oop.game.Alive; // Corrected import to top-level package
-import sk.tuke.kpi.gamelib.Actor;
-import sk.tuke.kpi.oop.game.items.Usable; // Corrected import
+import sk.tuke.kpi.oop.game.characters.Alive;
 
 public class Energy extends AbstractCollectible implements Usable<Alive> {
 

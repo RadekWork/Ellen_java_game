@@ -2,7 +2,6 @@ package sk.tuke.kpi.oop.game.controllers;
 
 import sk.tuke.kpi.gamelib.Input;
 import sk.tuke.kpi.gamelib.KeyboardListener;
-import sk.tuke.kpi.gamelib.Disposable;
 
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Movable;

@@ -3,7 +3,7 @@ package sk.tuke.kpi.oop.game.actions;
 import sk.tuke.kpi.gamelib.framework.actions.AbstractAction;
 import sk.tuke.kpi.gamelib.Scene;
 
-import sk.tuke.kpi.oop.game.Armed;
+import sk.tuke.kpi.oop.game.characters.Armed;
 import sk.tuke.kpi.oop.game.weapons.Fireable;
 import sk.tuke.kpi.oop.game.weapons.Firearm;
 import sk.tuke.kpi.oop.game.Direction;
@@ -77,9 +77,9 @@ public class Fire<A extends Armed> extends AbstractAction<A> {
      * @return Počiatočná X-ová súradnica náboja.
      */
     private int calculateBulletX(A shooter, Fireable bullet, Direction direction) {
-        if (direction == Direction.EAST || direction == Direction.NORTHEAST || direction == Direction.SOUTHEAST) {
+        if (direction == Direction.EAST) {
             return shooter.getPosX() + shooter.getWidth();
-        } else if (direction == Direction.WEST || direction == Direction.NORTHWEST || direction == Direction.SOUTHWEST) {
+        } else if (direction == Direction.WEST) {
             return shooter.getPosX() - bullet.getWidth();
         } else {
             return shooter.getPosX() + (shooter.getWidth() / 2) - (bullet.getWidth() / 2);
@@ -95,9 +95,9 @@ public class Fire<A extends Armed> extends AbstractAction<A> {
      * @return Počiatočná Y-ová súradnica náboja.
      */
     private int calculateBulletY(A shooter, Fireable bullet, Direction direction) {
-        if (direction == Direction.NORTH || direction == Direction.NORTHEAST || direction == Direction.NORTHWEST) {
+        if (direction == Direction.NORTH) {
             return shooter.getPosY() + shooter.getHeight();
-        } else if (direction == Direction.SOUTH || direction == Direction.SOUTHEAST || direction == Direction.SOUTHWEST) {
+        } else if (direction == Direction.SOUTH) {
             return shooter.getPosY() - bullet.getHeight();
         } else {
             return shooter.getPosY() + (shooter.getHeight() / 2) - (bullet.getHeight() / 2);

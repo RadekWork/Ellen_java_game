@@ -1,8 +1,7 @@
 package sk.tuke.kpi.oop.game.items;
 
 import sk.tuke.kpi.gamelib.graphics.Animation;
-import sk.tuke.kpi.oop.game.Armed; // Corrected import to top-level package
-import sk.tuke.kpi.oop.game.items.Usable; // Corrected import
+import sk.tuke.kpi.oop.game.characters.Armed;
 
 public class Ammo extends AbstractCollectible implements Usable<Armed> {
 
@@ -13,11 +12,9 @@ public class Ammo extends AbstractCollectible implements Usable<Armed> {
 
     @Override
     public void useWith(Armed actor) {
-        if (actor != null && actor.getFirearm() != null) {
-            if (actor.getFirearm().getAmmo() < 500) { // Max ammo for Ripley
-                actor.getFirearm().reload(50);
-                getScene().removeActor(this);
-            }
+        if (actor != null && actor.getFirearm() != null && actor.getFirearm().getAmmo() < 500) {
+            actor.getFirearm().reload(50);
+            getScene().removeActor(this);
         }
     }
 

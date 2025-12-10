@@ -9,12 +9,11 @@ import sk.tuke.kpi.gamelib.messages.Topic;
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Movable;
 import sk.tuke.kpi.oop.game.items.Backpack;
-import sk.tuke.kpi.oop.game.items.Collectible;
 import sk.tuke.kpi.oop.game.Keeper;
 import sk.tuke.kpi.oop.game.weapons.Firearm;
 import sk.tuke.kpi.oop.game.weapons.Gun;
-import sk.tuke.kpi.oop.game.Alive; // Corrected import
-import sk.tuke.kpi.oop.game.Armed; // Corrected import
+import sk.tuke.kpi.oop.game.characters.Alive;
+import sk.tuke.kpi.oop.game.characters.Armed;
 
 /**
  * Hlavná postava hry, Ellen Ripley.
