@@ -17,13 +17,15 @@ public class Health {
         void apply();
     }
 
-    public Health(int initialHealth, int maxHealth) {
-        if (initialHealth < 0) initialHealth = 0;
-        if (maxHealth < 0) maxHealth = 0;
-        if (initialHealth > maxHealth) initialHealth = maxHealth;
+    public Health(int initialHealth, int maximumHealth) {
+        int init = initialHealth;
+        int max = maximumHealth;
+        if (init < 0) init = 0;
+        if (max < 0) max = 0;
+        if (init > max) init = max;
 
-        this.value = initialHealth;
-        this.maxHealth = maxHealth;
+        this.value = init;
+        this.maxHealth = max;
         this.fatigueEffects = new ArrayList<>();
     }
 
@@ -62,6 +64,7 @@ public class Health {
     }
 
     public Disposable onFatigued(FatigueEffect effect) {
+        if (effect == null) return () -> {};
         fatigueEffects.add(effect);
         return () -> fatigueEffects.remove(effect);
     }
@@ -69,8 +72,12 @@ public class Health {
     private void checkFatigue() {
         if (value == 0 && !fatiguedTriggered) {
             fatiguedTriggered = true;
-            for (FatigueEffect effect : fatigueEffects) {
-                effect.apply();
+            for (FatigueEffect effect : new ArrayList<>(fatigueEffects)) {
+                try {
+                    effect.apply();
+                } catch (RuntimeException ex) {
+                    // swallow exceptions from callbacks to avoid breaking game loop
+                }
             }
         } else if (value > 0) {
             fatiguedTriggered = false; // Reset if health recovers

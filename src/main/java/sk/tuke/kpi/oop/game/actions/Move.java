@@ -13,6 +13,7 @@ public class Move<T extends Movable> implements Action<T> { // Implement Action 
     private boolean isDone;
     private boolean started;
     private T actor; // Manually manage actor reference
+    private static final float EPS = 1e-5f;
 
     public Move(Direction direction, float duration) {
         this.direction = direction;
@@ -65,7 +66,15 @@ public class Move<T extends Movable> implements Action<T> { // Implement Action 
             actor.setPosition(newX, newY);
         }
 
-        if (duration > 0 && timeElapsed >= duration) {
+        // If duration is zero or effectively zero, finish after a single execution
+        if (duration <= EPS) {
+            actor.stoppedMoving();
+            isDone = true;
+            return;
+        }
+
+        // For non-zero duration use epsilon comparison
+        if (timeElapsed + EPS >= duration) {
             actor.stoppedMoving();
             isDone = true;
         }

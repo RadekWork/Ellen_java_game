@@ -77,9 +77,9 @@ public class Fire<A extends Armed> extends AbstractAction<A> {
      * @return Počiatočná X-ová súradnica náboja.
      */
     private int calculateBulletX(A shooter, Fireable bullet, Direction direction) {
-        if (direction == Direction.EAST || direction == Direction.NORTH_EAST || direction == Direction.SOUTH_EAST) {
+        if (direction == Direction.EAST || direction == Direction.NORTHEAST || direction == Direction.SOUTHEAST) {
             return shooter.getPosX() + shooter.getWidth();
-        } else if (direction == Direction.WEST || direction == Direction.NORTH_WEST || direction == Direction.SOUTH_WEST) {
+        } else if (direction == Direction.WEST || direction == Direction.NORTHWEST || direction == Direction.SOUTHWEST) {
             return shooter.getPosX() - bullet.getWidth();
         } else {
             return shooter.getPosX() + (shooter.getWidth() / 2) - (bullet.getWidth() / 2);
@@ -95,9 +95,9 @@ public class Fire<A extends Armed> extends AbstractAction<A> {
      * @return Počiatočná Y-ová súradnica náboja.
      */
     private int calculateBulletY(A shooter, Fireable bullet, Direction direction) {
-        if (direction == Direction.NORTH || direction == Direction.NORTH_EAST || direction == Direction.NORTH_WEST) {
+        if (direction == Direction.NORTH || direction == Direction.NORTHEAST || direction == Direction.NORTHWEST) {
             return shooter.getPosY() + shooter.getHeight();
-        } else if (direction == Direction.SOUTH || direction == Direction.SOUTH_EAST || direction == Direction.SOUTH_WEST) {
+        } else if (direction == Direction.SOUTH || direction == Direction.SOUTHEAST || direction == Direction.SOUTHWEST) {
             return shooter.getPosY() - bullet.getHeight();
         } else {
             return shooter.getPosY() + (shooter.getHeight() / 2) - (bullet.getHeight() / 2);

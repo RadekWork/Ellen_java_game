@@ -20,6 +20,7 @@ public class Observing<A extends Actor, T> implements Behaviour<A> {
 
     @Override
     public void setUp(A actor) {
+        if (actor == null) return;
         if (actor.getScene() == null) {
             return;
         }

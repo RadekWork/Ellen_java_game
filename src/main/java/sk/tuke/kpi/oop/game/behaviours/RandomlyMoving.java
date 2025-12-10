@@ -17,11 +17,17 @@ public class RandomlyMoving implements Behaviour<Movable> {
 
     @Override
     public void setUp(Movable actor) {
+        if (actor == null) return;
+        if (actor.getScene() == null) return;
+
         // Using While action with a predicate that always returns true for a perpetual loop
         new While<>(() -> true, new ActionSequence<>(
             new Invoke<>(() -> {
-                Direction[] directions = Direction.values();
-                Direction randomDirection = directions[random.nextInt(directions.length - 1)]; // Exclude NONE
+                Direction[] directions = new Direction[] {
+                    Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST,
+                    Direction.NORTHEAST, Direction.NORTHWEST, Direction.SOUTHEAST, Direction.SOUTHWEST
+                };
+                Direction randomDirection = directions[random.nextInt(directions.length)];
                 new Move<>(randomDirection, 0.5f).scheduleFor(actor); // Move for 0.5 seconds
             }),
             new Wait<>(0.5f) // Wait for 0.5 seconds before next move
