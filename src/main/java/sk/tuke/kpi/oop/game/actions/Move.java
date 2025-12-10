@@ -54,7 +54,14 @@ public class Move<A extends Movable> implements Action<A> {
             getActor().collidedWithWall();
         }
 
-        if (duration == 0 || timeElapsed >= duration) {
+        // Ak je trvanie 0, akcia by mala byť hotová po prvom vykonaní.
+        if (duration == 0) {
+            stop();
+            return;
+        }
+
+        // Pre akcie s trvaním, zastavíme, keď uplynie čas.
+        if (timeElapsed >= duration) {
             stop();
         }
     }

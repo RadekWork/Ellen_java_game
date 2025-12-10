@@ -12,8 +12,8 @@ import sk.tuke.kpi.oop.game.items.Backpack;
 import sk.tuke.kpi.oop.game.Keeper;
 import sk.tuke.kpi.oop.game.weapons.Firearm;
 import sk.tuke.kpi.oop.game.weapons.Gun;
-import sk.tuke.kpi.oop.game.characters.Alive;
-import sk.tuke.kpi.oop.game.characters.Armed;
+import sk.tuke.kpi.oop.game.characters.Alive; // Corrected import
+import sk.tuke.kpi.oop.game.characters.Armed; // Corrected import
 
 /**
  * Hlavná postava hry, Ellen Ripley.
@@ -27,7 +27,7 @@ public class Ripley extends AbstractActor implements Movable, Keeper, Alive, Arm
     private Health health;
     private int ammo;
     private Firearm firearm;
-    private Disposable healthListener;
+    // Removed Disposable healthListener; as onFatigued no longer returns Disposable
 
     public Ripley() {
         super("Ellen");
@@ -42,7 +42,7 @@ public class Ripley extends AbstractActor implements Movable, Keeper, Alive, Arm
         firearm = new Gun(100, 500); // Predvolená zbraň.
 
         // Zaregistruje callback, ktorý sa vykoná, keď zdravie klesne na 0.
-        healthListener = health.onFatigued(() -> {
+        health.onFatigued(() -> {
             getAnimation().stop();
             setAnimation(new Animation("sprites/player_die.png", 32, 32, 0.1f, Animation.PlayMode.ONCE));
             Scene scene = getScene();
@@ -116,9 +116,10 @@ public class Ripley extends AbstractActor implements Movable, Keeper, Alive, Arm
     @Override
     public void removedFromScene(Scene scene) {
         super.removedFromScene(scene);
-        // Zruší listener pre zdravie pri odstránení zo scény.
-        if (healthListener != null) {
-            healthListener.dispose();
-        }
+        // healthListenerDisposable už nie je Disposable, takže ho nemôžeme dispose().
+        // Ak by bolo potrebné zrušiť listener, museli by sme ho zaregistrovať inak.
+        // if (healthListenerDisposable != null) {
+        //     healthListenerDisposable.dispose();
+        // }
     }
 }

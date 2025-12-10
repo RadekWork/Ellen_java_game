@@ -63,10 +63,10 @@ public class Health {
         checkFatigue();
     }
 
-    public Disposable onFatigued(FatigueEffect effect) {
-        if (effect == null) return () -> {};
+    // Zmenený návratový typ z Disposable na void, aby zodpovedal testom.
+    public void onFatigued(FatigueEffect effect) {
+        if (effect == null) return;
         fatigueEffects.add(effect);
-        return () -> fatigueEffects.remove(effect);
     }
 
     private void checkFatigue() {

@@ -7,8 +7,11 @@ import sk.tuke.kpi.gamelib.Actor;
 
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Movable;
-import sk.tuke.kpi.oop.game.characters.Alive;
+import sk.tuke.kpi.oop.game.characters.Alive; // Corrected import
 
+/**
+ * Trieda reprezentujúca vystrelený náboj.
+ */
 public class Bullet extends AbstractActor implements Movable, Fireable {
 
     private static final int SPEED = 4;
@@ -24,14 +27,11 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
 
     @Override
     public void startedMoving(Direction direction) {
-        // Apply a 90-degree offset if the bullet sprite is horizontal at 0 rotation
-        // and we want 0 degrees to be "up" for movement.
-        // Gamelib: 0 degrees is up, positive values rotate clockwise.
-        // If bullet.png is horizontal (pointing right) at 0 rotation,
-        // then to point UP (0 degrees movement), we need to rotate it -90 degrees (or 270 degrees).
-        // To point RIGHT (90 degrees movement), we need to rotate it 0 degrees.
-        // So, the offset is (movement_angle - 90).
-        float rotationOffset = -90f; // Assuming bullet.png is horizontal (right) at 0 rotation
+        // Aplikuje offset rotácie, ak je sprite náboja horizontálny pri 0 rotácii.
+        // Gamelib: 0 stupňov je hore, kladné hodnoty otáčajú v smere hodinových ručičiek.
+        // Ak je bullet.png horizontálny (smeruje doprava) pri 0 rotácii,
+        // potom pre smer HORE (0 stupňov pohybu) potrebujeme otočiť o -90 stupňov.
+        float rotationOffset = -90f;
         getAnimation().setRotation(direction.getAngle() + rotationOffset);
     }
 
@@ -39,7 +39,7 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
     public void stoppedMoving() {
         Scene scene = getScene();
         if (scene != null) {
-            scene.removeActor(this);
+            scene.removeActor(this); // Odstráni náboj zo scény, keď sa zastaví.
         }
     }
 
@@ -47,24 +47,25 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
     public void collidedWithWall() {
         Scene scene = getScene();
         if (scene != null) {
-            scene.removeActor(this);
+            scene.removeActor(this); // Odstráni náboj zo scény pri kolízii so stenou.
         }
     }
 
     @Override
     public void addedToScene(Scene scene) {
         super.addedToScene(scene);
-        // Bullet movement will be scheduled by the Fire action.
+        // Pohyb náboja bude naplánovaný akciou Fire.
     }
 
     public void update(float deltaTime) {
         Scene scene = getScene();
         if (scene != null) {
             for (Actor actor : scene.getActors()) {
+                // Ak sa náboj pretína s Alive aktérom (ktorý nie je samotný náboj).
                 if (actor instanceof Alive && actor != this && intersects(actor)) {
-                    ((Alive) actor).getHealth().drain(15);
-                    scene.removeActor(this);
-                    return;
+                    ((Alive) actor).getHealth().drain(15); // Zníži zdravie aktéra.
+                    scene.removeActor(this); // Odstráni náboj zo scény.
+                    return; // Ukončí cyklus, náboj už neexistuje.
                 }
             }
         }

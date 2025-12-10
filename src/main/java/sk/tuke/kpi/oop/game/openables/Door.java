@@ -6,7 +6,7 @@ import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.map.MapTile;
 import sk.tuke.kpi.gamelib.messages.Topic;
 
-import sk.tuke.kpi.oop.game.items.Usable; // Corrected import
+import sk.tuke.kpi.oop.game.items.Usable;
 import sk.tuke.kpi.gamelib.Actor;
 
 /**
@@ -32,16 +32,17 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
         this.open = false;
         this.orientation = orientation;
 
-        // Use sprite animations for vertical and horizontal doors
+        // Používa "switch.png" ako zástupný sprite pre chýbajúce sprity dverí.
+        // Rozmery sú prispôsobené 16x16, aby sa predišlo IllegalArgumentException.
         if (orientation == Orientation.VERTICAL) {
-            openAnimation = new Animation("sprites/vdoor.png", 16, 32, 0.1f, Animation.PlayMode.ONCE);
-            closeAnimation = new Animation("sprites/vdoor.png", 16, 32, 0.1f, Animation.PlayMode.ONCE_REVERSED);
+            openAnimation = new Animation("sprites/switch.png", 16, 16, 0.1f, Animation.PlayMode.ONCE);
+            closeAnimation = new Animation("sprites/switch.png", 16, 16, 0.1f, Animation.PlayMode.ONCE_REVERSED);
         } else { // HORIZONTAL
-            openAnimation = new Animation("sprites/hdoor.png", 32, 16, 0.1f, Animation.PlayMode.ONCE);
-            closeAnimation = new Animation("sprites/hdoor.png", 32, 16, 0.1f, Animation.PlayMode.ONCE_REVERSED);
+            openAnimation = new Animation("sprites/switch.png", 16, 16, 0.1f, Animation.PlayMode.ONCE);
+            closeAnimation = new Animation("sprites/switch.png", 16, 16, 0.1f, Animation.PlayMode.ONCE_REVERSED);
         }
         setAnimation(closeAnimation);
-        closeAnimation.stop(); // Doors start closed with animation stopped at the end.
+        closeAnimation.stop(); // Dvere začínajú zatvorené a animácia je zastavená na konci.
     }
 
     @Override

@@ -11,13 +11,18 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Ovládač pohybu pre aktérov implementujúcich Movable rozhranie.
+ * Reaguje na stlačenie a uvoľnenie kláves pre smerový pohyb.
+ */
 public class MovableController implements KeyboardListener {
 
-    private Movable actor;
+    private final Movable actor;
     private Move<Movable> moveAction;
-    private Set<Direction> pressedDirections;
+    private final Set<Direction> pressedDirections;
 
-    private Map<Input.Key, Direction> keyDirectionMap = Map.ofEntries(
+    // Mapa prekladu kláves na základné smery.
+    private final Map<Input.Key, Direction> keyDirectionMap = Map.ofEntries(
         Map.entry(Input.Key.UP, Direction.NORTH),
         Map.entry(Input.Key.W, Direction.NORTH),
         Map.entry(Input.Key.DOWN, Direction.SOUTH),
@@ -51,27 +56,34 @@ public class MovableController implements KeyboardListener {
         }
     }
 
+    /**
+     * Aktualizuje pohyb aktéra na základe aktuálne stlačených smerových kláves.
+     */
     private void updateMovement() {
+        // Zastaví predchádzajúcu akciu pohybu, ak existuje.
         if (moveAction != null) {
             moveAction.stop();
             moveAction = null;
         }
 
+        // Ak nie sú stlačené žiadne smerové klávesy, zastaví aktéra.
         if (pressedDirections.isEmpty()) {
             actor.stoppedMoving();
             return;
         }
 
+        // Skombinuje stlačené smery do jedného výsledného smeru.
         Direction currentDirection = Direction.NONE;
         for (Direction dir : pressedDirections) {
             currentDirection = currentDirection.combine(dir);
         }
 
+        // Ak je výsledný smer platný, naplánuje novú akciu pohybu.
         if (currentDirection != Direction.NONE) {
-            moveAction = new Move<>(currentDirection, Float.MAX_VALUE);
+            moveAction = new Move<>(currentDirection, Float.MAX_VALUE); // Pohyb s maximálnym trvaním.
             moveAction.scheduleFor(actor);
         } else {
-            actor.stoppedMoving();
+            actor.stoppedMoving(); // Ak je smer NONE, zastaví aktéra.
         }
     }
 }
