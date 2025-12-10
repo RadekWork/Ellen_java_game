@@ -3,11 +3,11 @@ package sk.tuke.kpi.oop.game.weapons;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.gamelib.Scene;
-import sk.tuke.kpi.gamelib.Actor; // Import Actor
+import sk.tuke.kpi.gamelib.Actor;
 
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Movable;
-import sk.tuke.kpi.oop.game.characters.Alive; // Corrected import
+import sk.tuke.kpi.oop.game.characters.Alive;
 
 public class Bullet extends AbstractActor implements Movable, Fireable {
 
@@ -24,7 +24,15 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
 
     @Override
     public void startedMoving(Direction direction) {
-        getAnimation().setRotation(direction.getAngle());
+        // Apply a 90-degree offset if the bullet sprite is horizontal at 0 rotation
+        // and we want 0 degrees to be "up" for movement.
+        // Gamelib: 0 degrees is up, positive values rotate clockwise.
+        // If bullet.png is horizontal (pointing right) at 0 rotation,
+        // then to point UP (0 degrees movement), we need to rotate it -90 degrees (or 270 degrees).
+        // To point RIGHT (90 degrees movement), we need to rotate it 0 degrees.
+        // So, the offset is (movement_angle - 90).
+        float rotationOffset = -90f; // Assuming bullet.png is horizontal (right) at 0 rotation
+        getAnimation().setRotation(direction.getAngle() + rotationOffset);
     }
 
     @Override
@@ -49,13 +57,11 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
         // Bullet movement will be scheduled by the Fire action.
     }
 
-    // Removed @Override annotation
     public void update(float deltaTime) {
         Scene scene = getScene();
         if (scene != null) {
-            // Corrected: get all actors and then filter by type
             for (Actor actor : scene.getActors()) {
-                if (actor instanceof Alive && actor != this && intersects(actor)) { // Don't hit itself
+                if (actor instanceof Alive && actor != this && intersects(actor)) {
                     ((Alive) actor).getHealth().drain(15);
                     scene.removeActor(this);
                     return;
