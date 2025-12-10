@@ -8,7 +8,7 @@ import sk.tuke.kpi.oop.game.actions.Shift;
 import sk.tuke.kpi.oop.game.actions.Take;
 import sk.tuke.kpi.oop.game.actions.Use;
 import sk.tuke.kpi.oop.game.items.Collectible;
-import sk.tuke.kpi.oop.game.items.Usable; // Corrected import
+import sk.tuke.kpi.oop.game.items.Usable;
 
 /**
  * Ovládač pre aktéra typu Keeper, ktorý umožňuje interakciu s predmetmi
@@ -25,11 +25,11 @@ public class KeeperController implements KeyboardListener {
     @Override
     public void keyPressed(Input.Key key) {
         if (key == Input.Key.ENTER) {
-            new Take().scheduleFor(actor); // Akcia na zdvihnutie predmetu.
+            new Take<Keeper>().scheduleFor(actor); // Pridaný typový argument
         } else if (key == Input.Key.BACKSPACE) {
-            new Drop().scheduleFor(actor); // Akcia na vyloženie predmetu.
+            new Drop<Keeper>().scheduleFor(actor); // Pridaný typový argument
         } else if (key == Input.Key.S) { // Shift (posunutie predmetov v batohu)
-            new Shift().scheduleFor(actor);
+            new Shift<Keeper>().scheduleFor(actor); // Pridaný typový argument
         } else if (key == Input.Key.U) { // Use item in scene (použitie predmetu v scéne)
             // Nájde prvý použiteľný predmet v scéne, ktorý sa pretína s aktérom.
             actor.getScene().getActors().stream()
