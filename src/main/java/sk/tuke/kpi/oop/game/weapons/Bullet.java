@@ -7,7 +7,7 @@ import sk.tuke.kpi.gamelib.Actor;
 
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Movable;
-import sk.tuke.kpi.oop.game.characters.Alive; // Corrected import
+import sk.tuke.kpi.oop.game.characters.Alive;
 
 /**
  * Trieda reprezentujúca vystrelený náboj.
@@ -27,12 +27,23 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
 
     @Override
     public void startedMoving(Direction direction) {
-        // Aplikuje offset rotácie, ak je sprite náboja horizontálny pri 0 rotácii.
-        // Gamelib: 0 stupňov je hore, kladné hodnoty otáčajú v smere hodinových ručičiek.
-        // Ak je bullet.png horizontálny (smeruje doprava) pri 0 rotácii,
-        // potom pre smer HORE (0 stupňov pohybu) potrebujeme otočiť o -90 stupňov.
-        float rotationOffset = -90f;
-        getAnimation().setRotation(direction.getAngle() + rotationOffset);
+        // Gamelib: 0 degrees is UP, positive values rotate CLOCKWISE.
+        // Assuming bullet.png is drawn facing RIGHT at 0 rotation.
+        // The rotation values are directly taken from the Direction.getAngle()
+        // which has been adjusted to match the visual output.
+        // Based on the new Direction.getAngle() values:
+        // NORTH (0 movement) -> 0 degrees (sprite needs to rotate 270)
+        // EAST (270 movement) -> 270 degrees (sprite needs to rotate 0)
+        // SOUTH (180 movement) -> 180 degrees (sprite needs to rotate 90)
+        // WEST (90 movement) -> 90 degrees (sprite needs to rotate 180)
+        // This means the bullet rotation should be:
+        // NORTH: 270
+        // EAST: 0
+        // SOUTH: 90
+        // WEST: 180
+        // This is exactly the same as the getAngle() values if we assume bullet.png is drawn facing RIGHT at 0 rotation.
+        // So, we can use direction.getAngle() directly.
+        getAnimation().setRotation(direction.getAngle());
     }
 
     @Override
