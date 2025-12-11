@@ -55,37 +55,43 @@ public class SpawnPoint extends AbstractActor {
         }
 
         Scene scene = getScene();
-        if (scene == null) {
+        if (scene == null) return;
+
+        Ripley ripley = scene.getFirstActorByType(Ripley.class);
+        if (ripley == null) {
+            scheduleNextCheck(0.1f);
             return;
         }
 
-        Ripley ripley = scene.getFirstActorByType(Ripley.class);
-        if (ripley != null) {
-            double distance = Math.hypot(
-                getPosX() + getWidth() / 2.0 - (ripley.getPosX() + ripley.getWidth() / 2.0),
-                getPosY() + getHeight() / 2.0 - (ripley.getPosY() + ripley.getHeight() / 2.0)
-            );
+        double distance = Math.hypot(
+            getPosX() + getWidth() / 2.0 - (ripley.getPosX() + ripley.getWidth() / 2.0),
+            getPosY() + getHeight() / 2.0 - (ripley.getPosY() + ripley.getHeight() / 2.0)
+        );
 
-            if (distance <= 50) {
-                Alien alien = new Alien(new RandomlyMoving());
-                scene.addActor(alien, getPosX(), getPosY());
-                spawnedAliens++;
-
-                if (spawnedAliens >= spawnAliens) {
-                    active = false;
-                    return; // No more scheduling
-                }
-
-                spawningTask = new ActionSequence<>(
-                    new Wait<>(3f),
-                    new Invoke<>(this::checkAndSpawn)
-                ).scheduleFor(this);
-                return;
-            }
+        if (distance > 50) {
+            scheduleNextCheck(0.1f);
+            return;
         }
 
+        spawnAlien(scene);
+    }
+
+    private void spawnAlien(Scene scene) {
+        Alien alien = new Alien(new RandomlyMoving());
+        scene.addActor(alien, getPosX(), getPosY());
+        spawnedAliens++;
+
+        if (spawnedAliens >= spawnAliens) {
+            active = false;
+            return;
+        }
+
+        scheduleNextCheck(3f);
+    }
+
+    private void scheduleNextCheck(float delay) {
         spawningTask = new ActionSequence<>(
-            new Wait<>(0.1f),
+            new Wait<>(delay),
             new Invoke<>(this::checkAndSpawn)
         ).scheduleFor(this);
     }

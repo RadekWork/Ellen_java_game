@@ -37,13 +37,10 @@ public enum Direction {
         if (other == null) return this;
         if (this == NONE) return other;
         if (other == NONE) return this;
-        int sumX = this.dx + other.dx;
-        int sumY = this.dy + other.dy;
-        // clamp to -1..1
-        if (sumX > 1) sumX = 1;
-        if (sumX < -1) sumX = -1;
-        if (sumY > 1) sumY = 1;
-        if (sumY < -1) sumY = -1;
+
+        int sumX = Math.max(-1, Math.min(1, this.dx + other.dx));
+        int sumY = Math.max(-1, Math.min(1, this.dy + other.dy));
+
         for (Direction d : Direction.values()) {
             if (d.dx == sumX && d.dy == sumY) return d;
         }

@@ -35,11 +35,6 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
     }
 
     @Override
-    public void stoppedMoving() {
-        // No action needed
-    }
-
-    @Override
     public void collidedWithWall() {
         Scene scene = getScene();
         if (scene != null) {
