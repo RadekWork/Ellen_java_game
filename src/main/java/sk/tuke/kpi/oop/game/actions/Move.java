@@ -3,6 +3,7 @@ package sk.tuke.kpi.oop.game.actions;
 import sk.tuke.kpi.gamelib.actions.Action;
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Movable;
+// import sk.tuke.kpi.gamelib.Scene; // Removed unused import
 
 public class Move<A extends Movable> implements Action<A> {
 
@@ -48,7 +49,7 @@ public class Move<A extends Movable> implements Action<A> {
 
         getActor().setPosition(originalX + direction.getDx() * getActor().getSpeed(), originalY + direction.getDy() * getActor().getSpeed());
 
-        if (getActor().getScene().getMap().intersectsWithWall(getActor())) {
+        if (getActor().getScene() != null && getActor().getScene().getMap().intersectsWithWall(getActor())) {
             getActor().setPosition(originalX, originalY);
             getActor().collidedWithWall();
         }

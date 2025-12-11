@@ -4,6 +4,8 @@ import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.Actor;
+import sk.tuke.kpi.gamelib.Disposable;
+import sk.tuke.kpi.gamelib.messages.Topic;
 
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Movable;
@@ -14,10 +16,12 @@ import sk.tuke.kpi.oop.game.characters.Alive;
  */
 public class Bullet extends AbstractActor implements Movable, Fireable {
 
+    public static final Topic<Bullet> BULLET_SHOT = new Topic<>("bullet shot", Bullet.class);
     private static final int SPEED = 4;
+    private Disposable subscription;
 
     public Bullet() {
-        setAnimation(new Animation("sprites/bullet.png", 16, 16, 0.1f));
+        setAnimation(new Animation("sprites/bullet.png", 16, 16));
     }
 
     @Override
@@ -27,58 +31,48 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
 
     @Override
     public void startedMoving(Direction direction) {
-        // Gamelib: 0 degrees is UP, positive values rotate CLOCKWISE.
-        // Assuming bullet.png is drawn facing RIGHT at 0 rotation.
-        // The rotation values are directly taken from the Direction.getAngle()
-        // which has been adjusted to match the visual output.
-        // Based on the new Direction.getAngle() values:
-        // NORTH (0 movement) -> 0 degrees (sprite needs to rotate 270)
-        // EAST (270 movement) -> 270 degrees (sprite needs to rotate 0)
-        // SOUTH (180 movement) -> 180 degrees (sprite needs to rotate 90)
-        // WEST (90 movement) -> 90 degrees (sprite needs to rotate 180)
-        // This means the bullet rotation should be:
-        // NORTH: 270
-        // EAST: 0
-        // SOUTH: 90
-        // WEST: 180
-        // This is exactly the same as the getAngle() values if we assume bullet.png is drawn facing RIGHT at 0 rotation.
-        // So, we can use direction.getAngle() directly.
         getAnimation().setRotation(direction.getAngle());
     }
 
     @Override
     public void stoppedMoving() {
-        Scene scene = getScene();
-        if (scene != null) {
-            scene.removeActor(this); // Odstráni náboj zo scény, keď sa zastaví.
-        }
+        // No action needed
     }
 
     @Override
     public void collidedWithWall() {
         Scene scene = getScene();
         if (scene != null) {
-            scene.removeActor(this); // Odstráni náboj zo scény pri kolízii so stenou.
+            scene.removeActor(this);
         }
     }
 
     @Override
     public void addedToScene(Scene scene) {
         super.addedToScene(scene);
-        // Pohyb náboja bude naplánovaný akciou Fire.
+        subscription = scene.getMessageBus().subscribe(BULLET_SHOT, this::handleCollision);
     }
 
-    public void update(float deltaTime) {
+    private void handleCollision(Bullet bullet) {
+        if (bullet != this) return;
+
         Scene scene = getScene();
-        if (scene != null) {
-            for (Actor actor : scene.getActors()) {
-                // Ak sa náboj pretína s Alive aktérom (ktorý nie je samotný náboj).
-                if (actor instanceof Alive && actor != this && intersects(actor)) {
-                    ((Alive) actor).getHealth().drain(15); // Zníži zdravie aktéra.
-                    scene.removeActor(this); // Odstráni náboj zo scény.
-                    return; // Ukončí cyklus, náboj už neexistuje.
-                }
+        if (scene == null) return;
+
+        for (Actor actor : scene.getActors()) {
+            if (actor instanceof Alive && this.intersects(actor)) {
+                ((Alive) actor).getHealth().drain(15);
+                scene.removeActor(this);
+                return;
             }
+        }
+    }
+
+    @Override
+    public void removedFromScene(Scene scene) {
+        super.removedFromScene(scene);
+        if (subscription != null) {
+            subscription.dispose();
         }
     }
 }

@@ -82,11 +82,7 @@ public class MovableController implements KeyboardListener {
         if (currentDirection != Direction.NONE) {
             moveAction = new Move<>(currentDirection, Float.MAX_VALUE); // Pohyb s maximálnym trvaním.
             // scheduleFor will schedule action on the actor's scene; it is fine when scene is present in tests
-            try {
                 moveAction.scheduleFor(actor);
-            } catch (RuntimeException ex) {
-                // if scheduling fails (actor not attached to scene), ignore - movement will be started when scene is available
-            }
         } else {
             moveAction = null;
             actor.stoppedMoving(); // Ak je smer NONE, zastaví aktéra.

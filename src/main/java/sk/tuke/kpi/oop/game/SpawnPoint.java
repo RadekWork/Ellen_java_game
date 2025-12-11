@@ -23,12 +23,16 @@ public class SpawnPoint extends AbstractActor {
 
     public SpawnPoint(int spawnAliens) {
         this.spawnAliens = spawnAliens;
-        // Používa "spawn.png" ako sprite.
-        // Avoid loading an animation here to prevent headless/test asset loading failures
-        // (the test environment may not include sprites/spawn.png). If you want a visual
-        // representation at runtime, set the animation in the scene or use an existing
-        // sprite that you know is available.
-        // setAnimation(new Animation("sprites/spawn.png", 32, 32, 0.1f, Animation.PlayMode.LOOP_PINGPONG));
+    }
+
+    @Override
+    public int getWidth() {
+        return 32;
+    }
+
+    @Override
+    public int getHeight() {
+        return 32;
     }
 
     @Override
@@ -38,15 +42,14 @@ public class SpawnPoint extends AbstractActor {
     }
 
     private void startSpawning() {
-        // Naplánuje opakovanú kontrolu a spawnovanie votrelcov.
         spawningTask = new Invoke<>(this::checkAndSpawn).scheduleFor(this);
     }
 
     private void checkAndSpawn() {
-        // Ak už nie je aktívny alebo dosiahol limit spawnovania, zastaví sa.
         if (!active || spawnedAliens >= spawnAliens) {
             if (spawningTask != null) {
                 spawningTask.dispose();
+                spawningTask = null;
             }
             return;
         }
@@ -58,29 +61,22 @@ public class SpawnPoint extends AbstractActor {
 
         Ripley ripley = scene.getFirstActorByType(Ripley.class);
         if (ripley != null) {
-            // Vypočíta vzdialenosť od Ripleyovej.
             double distance = Math.hypot(
                 getPosX() + getWidth() / 2.0 - (ripley.getPosX() + ripley.getWidth() / 2.0),
                 getPosY() + getHeight() / 2.0 - (ripley.getPosY() + ripley.getHeight() / 2.0)
             );
 
-            // Ak je Ripleyová dostatočne blízko, spawnuje votrelca.
             if (distance <= 50) {
-                Alien alien = new Alien(new RandomlyMoving()); // Spawnuje nového votrelca.
+                Alien alien = new Alien(new RandomlyMoving());
                 scene.addActor(alien, getPosX(), getPosY());
                 spawnedAliens++;
 
-                // Ak dosiahol limit, deaktivuje sa.
                 if (spawnedAliens >= spawnAliens) {
                     active = false;
-                    if (spawningTask != null) {
-                        spawningTask.dispose();
-                    }
-                    return;
+                    return; // No more scheduling
                 }
 
-                // Naplánuje ďalšie spawnovanie po 3 sekundách.
-                new ActionSequence<>(
+                spawningTask = new ActionSequence<>(
                     new Wait<>(3f),
                     new Invoke<>(this::checkAndSpawn)
                 ).scheduleFor(this);
@@ -88,8 +84,7 @@ public class SpawnPoint extends AbstractActor {
             }
         }
 
-        // Ak Ripleyová nie je blízko, kontroluje sa periodicky ďalej.
-        new ActionSequence<>(
+        spawningTask = new ActionSequence<>(
             new Wait<>(0.1f),
             new Invoke<>(this::checkAndSpawn)
         ).scheduleFor(this);
@@ -98,7 +93,6 @@ public class SpawnPoint extends AbstractActor {
     @Override
     public void removedFromScene(Scene scene) {
         super.removedFromScene(scene);
-        // Zruší úlohu spawnovania pri odstránení zo scény.
         if (spawningTask != null) {
             spawningTask.dispose();
         }
