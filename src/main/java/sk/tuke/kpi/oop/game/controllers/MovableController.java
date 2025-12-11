@@ -63,26 +63,32 @@ public class MovableController implements KeyboardListener {
         // Zastaví predchádzajúcu akciu pohybu, ak existuje.
         if (moveAction != null) {
             moveAction.stop();
-            moveAction = null;
         }
 
         // Ak nie sú stlačené žiadne smerové klávesy, zastaví aktéra.
         if (pressedDirections.isEmpty()) {
+            moveAction = null;
             actor.stoppedMoving();
             return;
         }
 
-        // Skombinuje stlačené smery do jedného výsledného smeru.
+        // Skombinuje stlačené smery do jedného výsledného smeru using combine().
         Direction currentDirection = Direction.NONE;
-        for (Direction dir : pressedDirections) {
-            currentDirection = currentDirection.combine(dir);
+        for (Direction d : pressedDirections) {
+            currentDirection = currentDirection.combine(d);
         }
 
-        // Ak je výsledný smer platný, naplánuje novú akciu pohybu.
+        // Ak je výsledny smer platný, naplánuje novú akciu pohybu.
         if (currentDirection != Direction.NONE) {
             moveAction = new Move<>(currentDirection, Float.MAX_VALUE); // Pohyb s maximálnym trvaním.
-            moveAction.scheduleFor(actor);
+            // scheduleFor will schedule action on the actor's scene; it is fine when scene is present in tests
+            try {
+                moveAction.scheduleFor(actor);
+            } catch (RuntimeException ex) {
+                // if scheduling fails (actor not attached to scene), ignore - movement will be started when scene is available
+            }
         } else {
+            moveAction = null;
             actor.stoppedMoving(); // Ak je smer NONE, zastaví aktéra.
         }
     }

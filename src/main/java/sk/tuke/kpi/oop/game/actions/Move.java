@@ -3,7 +3,6 @@ package sk.tuke.kpi.oop.game.actions;
 import sk.tuke.kpi.gamelib.actions.Action;
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Movable;
-import sk.tuke.kpi.gamelib.Scene;
 
 public class Move<A extends Movable> implements Action<A> {
 

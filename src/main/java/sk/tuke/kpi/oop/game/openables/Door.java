@@ -17,6 +17,9 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
     public static final Topic<Door> DOOR_OPENED = Topic.create("door opened", Door.class);
     public static final Topic<Door> DOOR_CLOSED = Topic.create("door closed", Door.class);
 
+    // Extracted repeated sprite path to a single constant to avoid duplicated string literal (PMD rule)
+    private static final String SWITCH_SPRITE = "sprites/switch.png";
+
     public enum Orientation {
         VERTICAL,
         HORIZONTAL
@@ -35,11 +38,11 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
         // Používa "switch.png" ako zástupný sprite pre chýbajúce sprity dverí.
         // Rozmery sú prispôsobené 16x16, aby sa predišlo IllegalArgumentException.
         if (orientation == Orientation.VERTICAL) {
-            openAnimation = new Animation("sprites/switch.png", 16, 16, 0.1f, Animation.PlayMode.ONCE);
-            closeAnimation = new Animation("sprites/switch.png", 16, 16, 0.1f, Animation.PlayMode.ONCE_REVERSED);
+            openAnimation = new Animation(SWITCH_SPRITE, 16, 16, 0.1f, Animation.PlayMode.ONCE);
+            closeAnimation = new Animation(SWITCH_SPRITE, 16, 16, 0.1f, Animation.PlayMode.ONCE_REVERSED);
         } else { // HORIZONTAL
-            openAnimation = new Animation("sprites/switch.png", 16, 16, 0.1f, Animation.PlayMode.ONCE);
-            closeAnimation = new Animation("sprites/switch.png", 16, 16, 0.1f, Animation.PlayMode.ONCE_REVERSED);
+            openAnimation = new Animation(SWITCH_SPRITE, 16, 16, 0.1f, Animation.PlayMode.ONCE);
+            closeAnimation = new Animation(SWITCH_SPRITE, 16, 16, 0.1f, Animation.PlayMode.ONCE_REVERSED);
         }
         setAnimation(closeAnimation);
         closeAnimation.stop(); // Dvere začínajú zatvorené a animácia je zastavená na konci.

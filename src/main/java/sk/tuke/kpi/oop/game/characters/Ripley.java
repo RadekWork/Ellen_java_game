@@ -3,7 +3,6 @@ package sk.tuke.kpi.oop.game.characters;
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.gamelib.Scene;
-import sk.tuke.kpi.gamelib.Disposable;
 import sk.tuke.kpi.gamelib.messages.Topic;
 
 import sk.tuke.kpi.oop.game.Direction;
@@ -12,9 +11,6 @@ import sk.tuke.kpi.oop.game.items.Backpack;
 import sk.tuke.kpi.oop.game.Keeper;
 import sk.tuke.kpi.oop.game.weapons.Firearm;
 import sk.tuke.kpi.oop.game.weapons.Gun;
-import sk.tuke.kpi.oop.game.characters.Alive; // Corrected import
-import sk.tuke.kpi.oop.game.characters.Armed; // Corrected import
-
 /**
  * Hlavná postava hry, Ellen Ripley.
  */
@@ -111,15 +107,5 @@ public class Ripley extends AbstractActor implements Movable, Keeper, Alive, Arm
     public void addedToScene(Scene scene) {
         super.addedToScene(scene);
         scene.follow(this); // Kamera sleduje Ripleyovú.
-    }
-
-    @Override
-    public void removedFromScene(Scene scene) {
-        super.removedFromScene(scene);
-        // healthListenerDisposable už nie je Disposable, takže ho nemôžeme dispose().
-        // Ak by bolo potrebné zrušiť listener, museli by sme ho zaregistrovať inak.
-        // if (healthListenerDisposable != null) {
-        //     healthListenerDisposable.dispose();
-        // }
     }
 }

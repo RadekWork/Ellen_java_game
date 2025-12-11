@@ -1,6 +1,5 @@
 package sk.tuke.kpi.oop.game.characters;
 
-import sk.tuke.kpi.gamelib.Disposable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,14 +72,10 @@ public class Health {
         if (value == 0 && !fatiguedTriggered) {
             fatiguedTriggered = true;
             for (FatigueEffect effect : new ArrayList<>(fatigueEffects)) {
-                try {
                     effect.apply();
-                } catch (RuntimeException ex) {
-                    // swallow exceptions from callbacks to avoid breaking game loop
-                }
             }
         } else if (value > 0) {
-            fatiguedTriggered = false; // Reset if health recovers
+            fatiguedTriggered = false; // reset ked doplnime zivot
         }
     }
 }
