@@ -26,7 +26,8 @@ application {
 dependencies {
     implementation("sk.tuke.kpi.gamelib:gamelib-framework:$gamelibVersion")
     implementation("sk.tuke.kpi.gamelib:gamelib-backend-$backend:$gamelibVersion")
-    // Remove explicit libGDX dependency; provide a small compile-time stub instead
+    // The explicit dependency on libGDX is removed.
+    // Gradle will now use the transitive dependency from gamelib, which is the correct version.
 }
 
 tasks {

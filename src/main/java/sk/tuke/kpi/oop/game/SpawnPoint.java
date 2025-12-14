@@ -38,62 +38,54 @@ public class SpawnPoint extends AbstractActor {
     @Override
     public void addedToScene(Scene scene) {
         super.addedToScene(scene);
-        startSpawning();
-    }
-
-    private void startSpawning() {
-        spawningTask = new Invoke<>(this::checkAndSpawn).scheduleFor(this);
-    }
-
-    private void checkAndSpawn() {
-        if (!active || spawnedAliens >= spawnAliens) {
-            if (spawningTask != null) {
-                spawningTask.dispose();
-                spawningTask = null;
-            }
-            return;
-        }
-
-        Scene scene = getScene();
-        if (scene == null) return;
-
-        Ripley ripley = scene.getFirstActorByType(Ripley.class);
-        if (ripley == null) {
-            scheduleNextCheck(0.1f);
-            return;
-        }
-
-        double distance = Math.hypot(
-            getPosX() + getWidth() / 2.0 - (ripley.getPosX() + ripley.getWidth() / 2.0),
-            getPosY() + getHeight() / 2.0 - (ripley.getPosY() + ripley.getHeight() / 2.0)
-        );
-
-        if (distance > 50) {
-            scheduleNextCheck(0.1f);
-            return;
-        }
-
-        spawnAlien(scene);
-    }
-
-    private void spawnAlien(Scene scene) {
-        Alien alien = new Alien(new RandomlyMoving());
-        scene.addActor(alien, getPosX(), getPosY());
-        spawnedAliens++;
-
-        if (spawnedAliens >= spawnAliens) {
-            active = false;
-            return;
-        }
-
-        scheduleNextCheck(3f);
+        scheduleNextCheck(0.1f);
     }
 
     private void scheduleNextCheck(float delay) {
+        if (!active || spawnedAliens >= spawnAliens) {
+            return;
+        }
+
         spawningTask = new ActionSequence<>(
             new Wait<>(delay),
             new Invoke<>(this::checkAndSpawn)
         ).scheduleFor(this);
+    }
+
+    private void checkAndSpawn() {
+        if (!active || spawnedAliens >= spawnAliens) {
+            return;
+        }
+
+        Scene scene = getScene();
+        if (scene == null) {
+            scheduleNextCheck(0.1f);
+            return;
+        }
+
+        Ripley ripley = scene.getFirstActorByType(Ripley.class);
+        if (ripley != null) {
+            double distance = Math.hypot(
+                getPosX() + getWidth() / 2.0 - (ripley.getPosX() + ripley.getWidth() / 2.0),
+                getPosY() + getHeight() / 2.0 - (ripley.getPosY() + ripley.getHeight() / 2.0)
+            );
+
+            if (distance <= 50) {
+                Alien alien = new Alien(new RandomlyMoving());
+                scene.addActor(alien, getPosX(), getPosY());
+                spawnedAliens++;
+
+                if (spawnedAliens >= spawnAliens) {
+                    active = false;
+                    return;
+                }
+
+                scheduleNextCheck(3f);
+                return;
+            }
+        }
+
+        scheduleNextCheck(0.1f);
     }
 
     @Override
