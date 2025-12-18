@@ -1,5 +1,7 @@
 package sk.tuke.kpi.oop.game.weapons;
 
+import sk.tuke.kpi.gamelib.Actor;
+
 public abstract class Firearm {
 
     private int currentAmmo;
@@ -25,13 +27,20 @@ public abstract class Firearm {
         }
     }
 
-    protected abstract Fireable createBullet();
+    // FIXED: Now accepts shooter parameter
+    protected abstract Fireable createBullet(Actor shooter);
 
-    public Fireable fire() {
+    // FIXED: Pass shooter to createBullet
+    public Fireable fire(Actor shooter) {
         if (currentAmmo > 0) {
             currentAmmo--;
-            return createBullet();
+            return createBullet(shooter);
         }
         return null;
+    }
+
+    // Keep backward compatibility for code that doesn't pass shooter
+    public Fireable fire() {
+        return fire(null);
     }
 }

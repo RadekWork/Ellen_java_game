@@ -17,7 +17,6 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
     public static final Topic<Door> DOOR_OPENED = Topic.create("door opened", Door.class);
     public static final Topic<Door> DOOR_CLOSED = Topic.create("door closed", Door.class);
 
-    // Extracted repeated sprite path to a single constant to avoid duplicated string literal (PMD rule)
     private static final String SWITCH_SPRITE = "sprites/switch.png";
 
     public enum Orientation {
@@ -35,17 +34,15 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
         this.open = false;
         this.orientation = orientation;
 
-        // Používa "switch.png" ako zástupný sprite pre chýbajúce sprity dverí.
-        // Rozmery sú prispôsobené 16x16, aby sa predišlo IllegalArgumentException.
         if (orientation == Orientation.VERTICAL) {
             openAnimation = new Animation(SWITCH_SPRITE, 16, 16, 0.1f, Animation.PlayMode.ONCE);
             closeAnimation = new Animation(SWITCH_SPRITE, 16, 16, 0.1f, Animation.PlayMode.ONCE_REVERSED);
-        } else { // HORIZONTAL
+        } else {
             openAnimation = new Animation(SWITCH_SPRITE, 16, 16, 0.1f, Animation.PlayMode.ONCE);
             closeAnimation = new Animation(SWITCH_SPRITE, 16, 16, 0.1f, Animation.PlayMode.ONCE_REVERSED);
         }
         setAnimation(closeAnimation);
-        closeAnimation.stop(); // Dvere začínajú zatvorené a animácia je zastavená na konci.
+        closeAnimation.stop();
     }
 
     @Override
@@ -54,11 +51,11 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
             open = true;
             setAnimation(openAnimation);
             openAnimation.play();
-            openAnimation.setPlayMode(Animation.PlayMode.ONCE); // Animácia sa prehrá raz.
-            updateTiles(MapTile.Type.CLEAR); // Zmení dlaždice na priechodné.
+            openAnimation.setPlayMode(Animation.PlayMode.ONCE);
+            updateTiles(MapTile.Type.CLEAR);
             Scene scene = getScene();
             if (scene != null) {
-                scene.getMessageBus().publish(DOOR_OPENED, this); // Publikuje správu o otvorení dverí.
+                scene.getMessageBus().publish(DOOR_OPENED, this);
             }
         }
     }
@@ -69,11 +66,11 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
             open = false;
             setAnimation(closeAnimation);
             closeAnimation.play();
-            closeAnimation.setPlayMode(Animation.PlayMode.ONCE_REVERSED); // Animácia sa prehrá raz reverzne.
-            updateTiles(MapTile.Type.WALL); // Zmení dlaždice na steny.
+            closeAnimation.setPlayMode(Animation.PlayMode.ONCE_REVERSED);
+            updateTiles(MapTile.Type.WALL);
             Scene scene = getScene();
             if (scene != null) {
-                scene.getMessageBus().publish(DOOR_CLOSED, this); // Publikuje správu o zatvorení dverí.
+                scene.getMessageBus().publish(DOOR_CLOSED, this);
             }
         }
     }
@@ -85,7 +82,6 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
 
     @Override
     public void useWith(Actor actor) {
-        // Prepína stav dverí (otvorené/zatvorené).
         if (open) {
             close();
         } else {
@@ -100,20 +96,31 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
 
     /**
      * Aktualizuje typ dlaždíc, ktoré dvere pokrývajú (stena/priechodné).
-     *
-     * @param type Nový typ dlaždice.
      */
     private void updateTiles(MapTile.Type type) {
         Scene scene = getScene();
-        if (scene != null) {
-            int tileX = getPosX() / scene.getMap().getTileWidth();
-            int tileY = getPosY() / scene.getMap().getTileHeight();
+        // FIX: Check if scene and map exist before accessing
+        if (scene == null || scene.getMap() == null) {
+            return;
+        }
 
-            scene.getMap().getTile(tileX, tileY).setType(type);
-            if (orientation == Orientation.VERTICAL) {
-                scene.getMap().getTile(tileX, tileY + 1).setType(type);
-            } else {
-                scene.getMap().getTile(tileX + 1, tileY).setType(type);
+        int tileX = getPosX() / scene.getMap().getTileWidth();
+        int tileY = getPosY() / scene.getMap().getTileHeight();
+
+        MapTile tile = scene.getMap().getTile(tileX, tileY);
+        if (tile != null) {
+            tile.setType(type);
+        }
+
+        if (orientation == Orientation.VERTICAL) {
+            MapTile tile2 = scene.getMap().getTile(tileX, tileY + 1);
+            if (tile2 != null) {
+                tile2.setType(type);
+            }
+        } else {
+            MapTile tile2 = scene.getMap().getTile(tileX + 1, tileY);
+            if (tile2 != null) {
+                tile2.setType(type);
             }
         }
     }
@@ -121,6 +128,9 @@ public class Door extends AbstractActor implements Openable, Usable<Actor> {
     @Override
     public void addedToScene(Scene scene) {
         super.addedToScene(scene);
-        updateTiles(MapTile.Type.WALL); // Dvere sú po pridaní do scény zatvorené (stena).
+        // FIX: Only update tiles if map is available
+        if (scene != null && scene.getMap() != null) {
+            updateTiles(MapTile.Type.WALL);
+        }
     }
 }
