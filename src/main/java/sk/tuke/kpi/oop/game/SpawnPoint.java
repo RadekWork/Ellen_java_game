@@ -11,9 +11,7 @@ import sk.tuke.kpi.oop.game.characters.Ripley;
 import sk.tuke.kpi.oop.game.characters.Alien;
 import sk.tuke.kpi.oop.game.behaviours.RandomlyMoving;
 
-/**
- * Trieda reprezentujúca bod, z ktorého sa spawnuje votrelci.
- */
+// Bod, z ktoreho sa spawnuje votrelci
 public class SpawnPoint extends AbstractActor {
 
     private final int spawnAliens;

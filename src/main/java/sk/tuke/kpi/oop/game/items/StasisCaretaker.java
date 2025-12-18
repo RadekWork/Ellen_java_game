@@ -4,10 +4,7 @@ import sk.tuke.kpi.gamelib.Actor;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Caretaker in the Memento pattern.
- * Manages mementos for actors frozen by stasis bomb.
- */
+// Caretaker v Memento patterne
 public class StasisCaretaker {
     private Map<Actor, ActorMemento> mementos;
 

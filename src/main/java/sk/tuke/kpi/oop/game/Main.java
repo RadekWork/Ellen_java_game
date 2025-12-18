@@ -7,7 +7,6 @@ import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.World;
 import sk.tuke.kpi.gamelib.WindowSetup;
 import sk.tuke.kpi.gamelib.backends.lwjgl.LwjglBackend;
-// import sk.tuke.kpi.gamelib.backends.lwjgl.Lwjgl2Backend; // For Mac OS
 
 import sk.tuke.kpi.oop.game.scenarios.CustomLevel;
 import sk.tuke.kpi.oop.game.scenarios.CustomLevelFactory;
@@ -15,22 +14,22 @@ import sk.tuke.kpi.oop.game.scenarios.CustomLevelFactory;
 public class Main {
 
     public static void main(String[] args) {
-        // Window setup for custom level
+        // Nastavenie okna pre vlastny level
         WindowSetup windowSetup = new WindowSetup("Project Ellen - Custom Level", 800, 600);
         Game game = new GameApplication(windowSetup, new LwjglBackend());
 
-        // Create scene with CustomLevelFactory (like MissionImpossible.Factory)
+        // Vytvorenie sceny s CustomLevelFactory
         Scene scene = new World("custom-level", "maps/ownlvl.tmx", new CustomLevelFactory());
         game.addScene(scene);
 
-        // Add listener for ESCAPE key to stop the game
+        // Listener pre klavesu ESCAPE na ukoncenie hry
         game.getInput().onKeyPressed(Input.Key.ESCAPE, game::stop);
 
-        // Add the scenario as a listener (like MissionImpossible)
+        // Pridanie scenara ako listenera
         CustomLevel customLevelScenario = new CustomLevel();
         scene.addListener(customLevelScenario);
 
-        // Start the game
+        // Spustenie hry
         game.start();
     }
 }

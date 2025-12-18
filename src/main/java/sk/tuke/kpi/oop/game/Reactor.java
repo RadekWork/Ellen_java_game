@@ -15,7 +15,8 @@ public class Reactor extends AbstractActor implements Switchable, Repairable {
     private Animation hotAnimation;
     private Animation brokenAnimation;
     private Animation offAnimation;
-    private Animation extinguishedAnimation; // New animation for extinguished state
+    // Nova animacia pre uhaseny stav
+    private Animation extinguishedAnimation;
     private boolean running;
     private Set<EnergyConsumer> devices;
 
@@ -29,9 +30,11 @@ public class Reactor extends AbstractActor implements Switchable, Repairable {
         hotAnimation = new Animation("sprites/reactor_hot.png", 80, 80, 0.05f, Animation.PlayMode.LOOP_PINGPONG);
         brokenAnimation = new Animation("sprites/reactor_broken.png", 80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
         offAnimation = new Animation("sprites/reactor.png", 80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
-        extinguishedAnimation = new Animation("sprites/reactor_extinguished.png", 80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG); // Initialize new animation
+        // Inicializacia novej animacie
+        extinguishedAnimation = new Animation("sprites/reactor_extinguished.png", 80, 80, 0.1f, Animation.PlayMode.LOOP_PINGPONG);
 
-        setAnimation(offAnimation); // Reactor starts in off state
+        // Reaktor zacina vo vypnutom stave
+        setAnimation(offAnimation);
     }
 
     public int getTemperature() {
@@ -65,7 +68,8 @@ public class Reactor extends AbstractActor implements Switchable, Repairable {
 
         if (temperature >= 6000) {
             damage = 100;
-            turnOff(); // Reactor is destroyed, turn off
+            // Zniceny reaktor sa vypne
+            turnOff();
         }
 
         updateAnimation();
@@ -97,31 +101,35 @@ public class Reactor extends AbstractActor implements Switchable, Repairable {
             normalAnimation.stop();
             hotAnimation.stop();
             offAnimation.stop();
-            extinguishedAnimation.stop(); // Stop extinguished animation
+            // Zastavenie animacie uhasenia
+            extinguishedAnimation.stop();
         } else if (temperature >= 4000) {
             setAnimation(hotAnimation);
             hotAnimation.play();
             normalAnimation.stop();
             brokenAnimation.stop();
             offAnimation.stop();
-            extinguishedAnimation.stop(); // Stop extinguished animation
+            // Zastavenie animacie uhasenia
+            extinguishedAnimation.stop();
         } else if (running) {
             setAnimation(normalAnimation);
             normalAnimation.play();
             hotAnimation.stop();
             brokenAnimation.stop();
             offAnimation.stop();
-            extinguishedAnimation.stop(); // Stop extinguished animation
+            // Zastavenie animacie uhasenia
+            extinguishedAnimation.stop();
         } else {
             setAnimation(offAnimation);
             offAnimation.play();
             normalAnimation.stop();
             hotAnimation.stop();
             brokenAnimation.stop();
-            extinguishedAnimation.stop(); // Stop extinguished animation
+            // Zastavenie animacie uhasenia
+            extinguishedAnimation.stop();
         }
 
-        // Doplňujúca úloha A.2: rýchlosť pulzovania animácie závisí od poškodenia
+        // Rychlost pulzovania animacie zavisi od poskodenia
         if (damage < 33) {
             normalAnimation.setFrameDuration(0.1f);
             hotAnimation.setFrameDuration(0.05f);
@@ -164,7 +172,7 @@ public class Reactor extends AbstractActor implements Switchable, Repairable {
             }
             updateAnimation();
 
-            // Doplňujúca úloha A.1 (Cvičenie 2): úprava teploty pri oprave
+            // Uprava teploty pri oprave
             int oldTemperature = temperature;
             if (damage == 0) {
                 temperature = 0;
@@ -179,7 +187,7 @@ public class Reactor extends AbstractActor implements Switchable, Repairable {
         return false;
     }
 
-    // New method for extinguishing the reactor
+    // Nova metoda na uhasenie reaktora
     public void extinguish() {
         temperature = 4000;
         setAnimation(extinguishedAnimation);
@@ -188,7 +196,8 @@ public class Reactor extends AbstractActor implements Switchable, Repairable {
         hotAnimation.stop();
         brokenAnimation.stop();
         offAnimation.stop();
-        updatePoweredDevices(); // Update devices as reactor state changed
+        // Aktualizacia zariadeni po zmene stavu reaktora
+        updatePoweredDevices();
     }
 
     public void addDevice(EnergyConsumer device) {
@@ -215,6 +224,6 @@ public class Reactor extends AbstractActor implements Switchable, Repairable {
     @Override
     public void addedToScene(Scene scene) {
         super.addedToScene(scene);
-        // new PerpetualReactorHeating(1).scheduleFor(this); // This will be handled by scenario
+        // Toto bude riesene scenarom
     }
 }

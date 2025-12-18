@@ -48,18 +48,18 @@ public enum Direction {
     }
 
     public static Direction fromAngle(float angle) {
-        // normalize to [0,360)
+        // Normalizacia na [0,360)
         float a = angle % 360f;
         if (a < 0) a += 360f;
 
-        // rotate by -90 degrees so that firing direction is shifted appropriately
+        // Rotacia o -90 stupnov pre spravny smer strelby
         a = (a + 90f) % 360f;
         if (a < 0) a += 360f;
 
-        // map to 8 sectors (each 45 degrees), centered on angles: 0,45,90,...
+        // Mapovanie na 8 sektorov (kazdy 45 stupnov)
         Direction[] compass = {EAST, NORTHEAST, NORTH, NORTHWEST, WEST, SOUTHWEST, SOUTH, SOUTHEAST};
 
-        // compute index by rounding to nearest sector
+        // Vypocet indexu zaokruhlenim na najblizsi sektor
         int index = Math.round(a / 45f) % 8;
         return compass[index];
     }

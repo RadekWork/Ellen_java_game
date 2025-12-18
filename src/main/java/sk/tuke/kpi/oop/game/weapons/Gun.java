@@ -14,7 +14,7 @@ public class Gun extends Firearm {
 
     @Override
     protected Fireable createBullet(Actor shooter) {
-        // FIXED: Now passes the shooter to the Bullet constructor
+        // Odovzda strelca do konstruktora Bullet
         return new Bullet(shooter);
     }
 }

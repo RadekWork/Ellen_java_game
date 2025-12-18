@@ -34,7 +34,7 @@ public class Gem extends AbstractActor implements Usable<Actor> {
         if (destroyed) return;
 
         hits++;
-        System.out.println("✓ Gem hit! (" + hits + "/" + maxHits + ")");
+        System.out.println(" Gem hit! (" + hits + "/" + maxHits + ")");
 
         Animation anim = getAnimation();
         if (anim != null) {
@@ -47,7 +47,7 @@ public class Gem extends AbstractActor implements Usable<Actor> {
 
         if (hits >= maxHits) {
             destroyed = true;
-            System.out.println("✓ Gem destroyed!");
+            System.out.println(" Gem destroyed!");
             Scene scene = getScene();
             if (scene != null) {
                 dropStrategy.dropItems(this, scene);

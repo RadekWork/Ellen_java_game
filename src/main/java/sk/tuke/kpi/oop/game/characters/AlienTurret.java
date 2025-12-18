@@ -31,7 +31,7 @@ public class AlienTurret extends AbstractActor implements Alive, Enemy {
             Scene scene = getScene();
             if (scene != null) {
                 scene.removeActor(this);
-                System.out.println("✓ AlienTurret destroyed!");
+                System.out.println(" AlienTurret destroyed!");
             }
             if (stateAction != null) {
                 stateAction.dispose();
@@ -142,7 +142,7 @@ public class AlienTurret extends AbstractActor implements Alive, Enemy {
             setAnimation(new Animation("sprites/upgraded_turret.png", 32, 32, 0.1f, Animation.PlayMode.LOOP));
         }
 
-        System.out.println("✓ Turret upgraded to level " + upgradeLevel + " - Fire rate: " + fireRate + "x");
+        System.out.println(" Turret upgraded to level " + upgradeLevel + " - Fire rate: " + fireRate + "x");
     }
 
     /**

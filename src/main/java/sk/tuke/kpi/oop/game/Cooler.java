@@ -4,7 +4,7 @@ import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.actions.Invoke;
-import sk.tuke.kpi.gamelib.actions.While; // Corrected import: using While for perpetual loop
+import sk.tuke.kpi.gamelib.actions.While;
 
 public class Cooler extends AbstractActor implements Switchable {
 
@@ -16,10 +16,12 @@ public class Cooler extends AbstractActor implements Switchable {
         this.reactor = reactor;
         fanAnimation = new Animation("sprites/fan.png", 32, 32, 0.2f);
         setAnimation(fanAnimation);
-        fanAnimation.stop(); // Cooler starts in off state
+        // Chladic zacina vo vypnutom stave
+        fanAnimation.stop();
     }
 
-    public void coolReactor() { // Changed to public
+    // Zmena na public
+    public void coolReactor() {
         if (on && reactor != null) {
             reactor.decreaseTemperature(1);
         }
@@ -28,7 +30,7 @@ public class Cooler extends AbstractActor implements Switchable {
     @Override
     public void addedToScene(Scene scene) {
         super.addedToScene(scene);
-        // Using While action with a predicate that always returns true for a perpetual loop
+        // Pouzitie akcie While pre neustaly cyklus
         new While<>(() -> true, new Invoke<>(this::coolReactor)).scheduleFor(this);
     }
 

@@ -27,10 +27,10 @@ public abstract class Firearm {
         }
     }
 
-    // FIXED: Now accepts shooter parameter
+    // Teraz akceptuje parameter strelca
     protected abstract Fireable createBullet(Actor shooter);
 
-    // FIXED: Pass shooter to createBullet
+    // Odovzda strelca do createBullet
     public Fireable fire(Actor shooter) {
         if (currentAmmo > 0) {
             currentAmmo--;
@@ -39,7 +39,7 @@ public abstract class Firearm {
         return null;
     }
 
-    // Keep backward compatibility for code that doesn't pass shooter
+    // Zachovanie spatnej kompatibility
     public Fireable fire() {
         return fire(null);
     }

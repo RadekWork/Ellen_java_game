@@ -2,44 +2,49 @@ package sk.tuke.kpi.oop.game;
 
 import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.actions.Invoke;
-import sk.tuke.kpi.gamelib.actions.While; // Corrected import: using While for perpetual loop
+import sk.tuke.kpi.gamelib.actions.While;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 
 
-public class SmartCooler extends Cooler implements Switchable, EnergyConsumer, Repairable { // Re-added interfaces as SmartCooler implements them directly
+// SmartCooler priamo implementuje rozhrania
+public class SmartCooler extends Cooler implements Switchable, EnergyConsumer, Repairable {
 
     private final Reactor reactor;
     private boolean powered = false;
-    private boolean smartCoolerSwitchedOn = false; // To distinguish from super.on
+    // Rozlisenie od super.on
+    private boolean smartCoolerSwitchedOn = false;
 
     public SmartCooler(Reactor reactor) {
         super(reactor);
         this.reactor = reactor;
-        // Distinct sprite for smart cooler to avoid null animation
+        // Odlišný sprite pre inteligentný chladič
         setAnimation(new Animation("sprites/fan.png", 32, 32, 0f, Animation.PlayMode.LOOP_PINGPONG));
-        super.turnOff(); // Ensure Cooler is off initially
+        // Zabezpečenie, že chladič je na začiatku vypnutý
+        super.turnOff();
     }
 
     @Override
     public void addedToScene(Scene scene) {
         super.addedToScene(scene);
-        // Periodically check reactor temperature and auto-toggle the switch.
-        new While<>(() -> true, new Invoke<>(this::autocontrol)).scheduleFor(this); // Using While for perpetual loop
+        // Periodická kontrola teploty reaktora
+        new While<>(() -> true, new Invoke<>(this::autocontrol)).scheduleFor(this);
     }
 
-    // Auto control with hysteresis: ON > 2500, OFF < 1500
+    // Automatické ovládanie s hysterézou
     private void autocontrol() {
         if (reactor == null) return;
         int t = reactor.getTemperature();
         if (t > 2500) {
-            turnOn(); // Call SmartCooler's turnOn
+            // Zavolá turnOn() z SmartCooler
+            turnOn();
         } else if (t < 1500) {
-            turnOff(); // Call SmartCooler's turnOff
+            // Zavolá turnOff() z SmartCooler
+            turnOff();
         }
-        // between 1500–2500 keep current state (hysteresis)
+        // Medzi 1500–2500 sa zachováva aktuálny stav
     }
 
-    // ---------- Switchable (overridden from Cooler) ----------
+    // Prepisane z Cooler
     @Override
     public void turnOn() {
         smartCoolerSwitchedOn = true;
@@ -57,7 +62,7 @@ public class SmartCooler extends Cooler implements Switchable, EnergyConsumer, R
         return smartCoolerSwitchedOn;
     }
 
-    // ------- EnergyConsumer (implemented directly by SmartCooler) ----
+    // Priamo implementovane v SmartCooler
     @Override
     public void setPowered(boolean powered) {
         this.powered = powered;
@@ -66,16 +71,18 @@ public class SmartCooler extends Cooler implements Switchable, EnergyConsumer, R
 
     private void updateCoolerState() {
         if (powered && smartCoolerSwitchedOn) {
-            super.turnOn(); // Turn on the fan animation and internal 'on' state of Cooler
+            // Zapne animáciu ventilátora a interný stav 'on' v Cooler
+            super.turnOn();
         } else {
-            super.turnOff(); // Turn off the fan animation and internal 'on' state of Cooler
+            // Vypne animáciu ventilátora a interný stav 'on' v Cooler
+            super.turnOff();
         }
     }
 
-    // ------ Repairable (implemented directly by SmartCooler) -----
+    // Priamo implementovane v SmartCooler
     @Override
     public boolean repair() {
-        // Nothing to fix for this cooler in current assignment
+        // V tejto ulohe nie je co opravovat
         return false;
     }
 }

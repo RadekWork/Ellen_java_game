@@ -108,7 +108,7 @@ public class CustomLevel extends AbstractActor implements SceneListener {
             scene.addActor(turret, pos[0], pos[1]);
             turrets.add(turret);
         }
-        System.out.println("✓ Created " + turrets.size() + " turrets (hardcoded)");
+        System.out.println(" Created " + turrets.size() + " turrets (hardcoded)");
 
         // Alien spawn positions from TMX
         int[][] spawnPositions = {
@@ -122,7 +122,7 @@ public class CustomLevel extends AbstractActor implements SceneListener {
             scene.addActor(spawn, pos[0], pos[1]);
             alienSpawns.add(spawn);
         }
-        System.out.println("✓ Created " + alienSpawns.size() + " alien spawns (hardcoded)");
+        System.out.println(" Created " + alienSpawns.size() + " alien spawns (hardcoded)");
 
         // Gem positions from TMX
         int[][] gemPositions = {
@@ -142,7 +142,7 @@ public class CustomLevel extends AbstractActor implements SceneListener {
             scene.addActor(gem, pos[0], pos[1]);
             gems.add(gem);
         }
-        System.out.println("✓ Created " + gems.size() + " gems (hardcoded)");
+        System.out.println(" Created " + gems.size() + " gems (hardcoded)");
     }
 
     @Override
@@ -162,15 +162,15 @@ public class CustomLevel extends AbstractActor implements SceneListener {
         if (ripley == null) {
             ripley = new Ripley();
             scene.addActor(ripley, 25, 25);
-            System.out.println("✓ Created Ripley at (24, 343)");
+            System.out.println(" Created Ripley at (24, 343)");
         } else {
-            System.out.println("✓ Found Ripley from map");
+            System.out.println(" Found Ripley from map");
         }
     }
 
     private void setupKeyGem() {
         if (gems.isEmpty()) {
-            System.out.println("⚠ No gems available for key drop");
+            System.out.println(" No gems available for key drop");
             return;
         }
 
@@ -178,18 +178,18 @@ public class CustomLevel extends AbstractActor implements SceneListener {
         Gem keyGem = gems.get(keyGemIndex);
         keyGem.setDropStrategy(new KeyDropStrategy());
 
-        System.out.println("✓ Key will drop from gem #" + (keyGemIndex + 1));
+        System.out.println(" Key will drop from gem #" + (keyGemIndex + 1));
     }
 
     private void createDoor(Scene scene) {
         exitDoor = new LockedDoor("Exit Door", Door.Orientation.HORIZONTAL);
         scene.addActor(exitDoor, 160, 78);
-        System.out.println("✓ Created locked door");
+        System.out.println(" Created locked door");
     }
 
     private void createPortal(Scene scene) {
         portal = new Portal();
-        System.out.println("✓ Portal created (spawns on key pickup)");
+        System.out.println(" Portal created (spawns on key pickup)");
     }
 
     private void spawnUpgradePills(Scene scene) {
@@ -198,7 +198,7 @@ public class CustomLevel extends AbstractActor implements SceneListener {
         int attempts = 0;
         int maxAttempts = 1000;
 
-        System.out.println("✓ Spawning " + UPGRADE_PILL_COUNT + " upgrade pills...");
+        System.out.println(" Spawning " + UPGRADE_PILL_COUNT + " upgrade pills...");
 
         while (pillPositions.size() < UPGRADE_PILL_COUNT && attempts < maxAttempts) {
             attempts++;
@@ -216,7 +216,7 @@ public class CustomLevel extends AbstractActor implements SceneListener {
             }
         }
 
-        System.out.println("✓ Spawned " + pillPositions.size() + "/" + UPGRADE_PILL_COUNT + " upgrade pills");
+        System.out.println(" Spawned " + pillPositions.size() + "/" + UPGRADE_PILL_COUNT + " upgrade pills");
     }
 
     private List<Position> getOccupiedPositions() {
@@ -287,7 +287,7 @@ public class CustomLevel extends AbstractActor implements SceneListener {
 
         upgradeManager.startUpgradeSequence();
 
-        System.out.println("✓ Upgrade system active");
+        System.out.println(" Upgrade system active");
     }
 
     private void monitorKeyPickup(Scene scene) {
@@ -306,7 +306,7 @@ public class CustomLevel extends AbstractActor implements SceneListener {
                         exitDoor.unlock();
                     }
 
-                    System.out.println("✓ Key obtained! Portal activated!");
+                    System.out.println(" Key obtained! Portal activated!");
                 }
             })
         ).scheduleFor(ripley);

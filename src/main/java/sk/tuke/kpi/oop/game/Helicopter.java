@@ -2,12 +2,12 @@ package sk.tuke.kpi.oop.game;
 
 import sk.tuke.kpi.gamelib.framework.AbstractActor;
 import sk.tuke.kpi.gamelib.actions.Invoke;
-import sk.tuke.kpi.gamelib.actions.While; // Corrected import: using While for perpetual loop
+import sk.tuke.kpi.gamelib.actions.While;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.gamelib.Actor;
 import sk.tuke.kpi.gamelib.Scene;
 
-import sk.tuke.kpi.oop.game.characters.Ripley; // Import Ripley
+import sk.tuke.kpi.oop.game.characters.Ripley;
 
 public class Helicopter extends AbstractActor {
     private static final float SPEED = 1.5f;
@@ -22,7 +22,7 @@ public class Helicopter extends AbstractActor {
     }
 
     public void searchAndDestroy() {
-        // Using While action with a predicate that always returns true for a perpetual loop
+        // Pouzitie akcie While pre neustaly cyklus
         new While<>(() -> true, new Invoke<>(this::chase)).scheduleFor(this);
     }
 
@@ -30,7 +30,7 @@ public class Helicopter extends AbstractActor {
         Scene sc = getScene();
         if (sc == null) return;
 
-        // Target Ripley as the player
+        // Cielom je Ripley
         Ripley ripley = sc.getFirstActorByType(Ripley.class);
         if (ripley == null) return;
 
@@ -38,7 +38,8 @@ public class Helicopter extends AbstractActor {
         int py = ripley.getPosY();
 
         int dx = Integer.compare(px - getPosX(), 0);
-        int dy = Integer.compare(py - getPosY(), 0); // Corrected calculation
+        // Opraveny vypocet
+        int dy = Integer.compare(py - getPosY(), 0);
 
         setPosition(
             (int) (getPosX() + dx * SPEED),
@@ -46,7 +47,8 @@ public class Helicopter extends AbstractActor {
         );
 
         if (intersects(ripley)) {
-            ripley.getHealth().drain(1); // Interact with Ripley's Health
+            // Interakcia so zivotom Ripley
+            ripley.getHealth().drain(1);
             sc.removeActor(this);
         }
     }

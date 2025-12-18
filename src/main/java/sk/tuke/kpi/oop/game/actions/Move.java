@@ -4,7 +4,8 @@ import sk.tuke.kpi.gamelib.actions.Action;
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Movable;
 import sk.tuke.kpi.oop.game.environment.Gem;
-import sk.tuke.kpi.oop.game.weapons.Fireable; // Import Fireable to identify bullets
+// Import Fireable na identifikaciu nabojov
+import sk.tuke.kpi.oop.game.weapons.Fireable;
 
 public class Move<A extends Movable> implements Action<A> {
 
@@ -48,51 +49,51 @@ public class Move<A extends Movable> implements Action<A> {
         int originalX = getActor().getPosX();
         int originalY = getActor().getPosY();
 
-        // Calculate potential new position
+        // Vypocet potencialnej novej pozicie
         int newX = originalX + direction.getDx() * getActor().getSpeed();
         int newY = originalY + direction.getDy() * getActor().getSpeed();
 
-        // Temporarily set position to check for collisions
+        // Docasne nastavenie pozicie na kontrolu kolizii
         getActor().setPosition(newX, newY);
 
         boolean collisionDetected = false;
 
-        // Check for map wall collisions
+        // Kontrola kolizii so stenami mapy
         if (getActor().getScene() != null && getActor().getScene().getMap().intersectsWithWall(getActor())) {
             collisionDetected = true;
         } else {
-            // FIXED: Only check for Gem collisions if actor is NOT a bullet
-            // Bullets should be able to pass through Gems so they can hit them
+            // Kontrola kolizii s Gem iba ak herec nie je naboj
             if (getActor().getScene() != null && !(getActor() instanceof Fireable)) {
-                // Check for collisions with other actors (specifically Gems)
+                // Kontrola kolizii s inymi hercami (konkretne Gem)
                 for (sk.tuke.kpi.gamelib.Actor otherActor : getActor().getScene().getActors()) {
-                    // Ensure we don't check collision with self
+                    // Zabezpecenie, ze nekontrolujeme koliziu so sebou samym
                     if (otherActor == getActor()) {
                         continue;
                     }
 
-                    // Check if the otherActor is a Gem and if it intersects with the current actor
+                    // Kontrola, ci je otherActor Gem a ci sa pretina s aktualnym hercom
                     if (otherActor instanceof Gem && getActor().intersects(otherActor)) {
                         collisionDetected = true;
-                        break; // Found a blocking Gem, no need to check further
+                        // Nasli sme blokujuci Gem, nie je potrebne dalej kontrolovat
+                        break;
                     }
                 }
             }
         }
 
         if (collisionDetected) {
-            // Revert position if collision detected
+            // Vratenie pozicie, ak bola zistena kolizia
             getActor().setPosition(originalX, originalY);
             getActor().collidedWithWall();
         }
 
-        // Ak je trvanie 0, akcia by mala byť hotová po prvom vykonaní.
+        // Ak je trvanie 0, akcia by mala byt hotova po prvom vykonani
         if (duration == 0) {
             stop();
             return;
         }
 
-        // Pre akcie s trvaním, zastavíme, keď uplynie čas.
+        // Pre akcie s trvanim, zastavime, ked uplynie cas
         if (timeElapsed >= duration) {
             stop();
         }

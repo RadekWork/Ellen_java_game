@@ -99,7 +99,7 @@ public class MapObjectSpawner {
                 break;
 
             default:
-                System.out.println("⚠ Unknown object type: " + type + " (" + name + ")");
+                System.out.println(" Unknown object type: " + type + " (" + name + ")");
         }
     }
 
@@ -113,7 +113,7 @@ public class MapObjectSpawner {
         scene.addActor(turret, centerX, centerY);
         spawned.turrets.add(turret);
 
-        System.out.println("✓ Spawned turret at (" + centerX + ", " + centerY + ")");
+        System.out.println(" Spawned turret at (" + centerX + ", " + centerY + ")");
     }
 
     private static void spawnAlienSpawnPoint(Scene scene, int x, int y, SpawnedObjects spawned) {
@@ -130,7 +130,7 @@ public class MapObjectSpawner {
         scene.addActor(spawnPoint, centerX, centerY);
         spawned.alienSpawns.add(spawnPoint);
 
-        System.out.println("✓ Spawned alien spawn at (" + centerX + ", " + centerY + ")");
+        System.out.println(" Spawned alien spawn at (" + centerX + ", " + centerY + ")");
     }
 
     private static void spawnGem(Scene scene, int x, int y, SpawnedObjects spawned) {
@@ -143,6 +143,6 @@ public class MapObjectSpawner {
         scene.addActor(gem, centerX, centerY);
         spawned.gems.add(gem);
 
-        System.out.println("✓ Spawned gem at (" + centerX + ", " + centerY + ")");
+        System.out.println(" Spawned gem at (" + centerX + ", " + centerY + ")");
     }
 }

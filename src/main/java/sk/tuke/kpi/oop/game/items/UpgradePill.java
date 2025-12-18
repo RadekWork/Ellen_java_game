@@ -12,11 +12,7 @@ import sk.tuke.kpi.gamelib.actions.Wait;
 import sk.tuke.kpi.oop.game.characters.AlienTurret;
 import sk.tuke.kpi.oop.game.characters.Ripley;
 
-/**
- * Upgrade pill with STACKABLE effects!
- * Auto-consumes on contact with Ripley.
- * Each pill adds +0.5x fire rate (no limit).
- */
+// Vylepsovacia pilulka so skladatelnymi efektmi
 public class UpgradePill extends AbstractActor implements Usable<Actor> {
     private static final float FIRE_RATE_BOOST = 0.5f;
     private UpgradeCommand command;
@@ -65,7 +61,7 @@ public class UpgradePill extends AbstractActor implements Usable<Actor> {
         ripley.upgradeFireRate(FIRE_RATE_BOOST);
         float newRate = ripley.getFireRate();
 
-        System.out.println("✓ Pill consumed! Fire rate: " + oldRate + "x → " + newRate + "x");
+        System.out.println(" Pill consumed! Fire rate: " + oldRate + "x → " + newRate + "x");
 
         Scene scene = getScene();
         if (scene != null) {

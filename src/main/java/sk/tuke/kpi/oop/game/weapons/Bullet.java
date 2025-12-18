@@ -44,9 +44,9 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
         int size = spriteResource.contains("alien") ? 32 : 16;
         setAnimation(new Animation(spriteResource, size, size));
 
-        // DEBUG: Log shooter info
+        // Logovanie informacii o strelcovi
         if (shooter != null) {
-            System.out.println("  ✓ Bullet created with shooter: " + shooter.getClass().getSimpleName());
+            System.out.println("  Bullet created with shooter: " + shooter.getClass().getSimpleName());
         } else {
             System.out.println("  ✗ WARNING: Bullet created with NULL shooter!");
         }
@@ -69,14 +69,13 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
 
     @Override
     public void collidedWithWall() {
-        // IMPORTANT: Check if we actually hit a Gem before treating as wall
-        // The Move action might detect Gems as obstacles, so check for that first
+        // Kontrola, ci sme skutocne trafili Gem
         Scene scene = getScene();
         if (scene != null && !hasCollided) {
             List<Actor> actors = scene.getActors();
             for (Actor actor : actors) {
                 if (this.intersects(actor) && actor instanceof Gem) {
-                    System.out.println("✓ Bullet HIT GEM (via collidedWithWall)!");
+                    System.out.println(" Bullet HIT GEM (via collidedWithWall)!");
                     ((Gem) actor).useWith(this);
                     destroyBullet();
                     return;
@@ -84,8 +83,8 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
             }
         }
 
-        // If we get here, it's a real wall
-        System.out.println("✓ Bullet hit wall!");
+        // Ak sa dostaneme sem, je to skutocna stena
+        System.out.println(" Bullet hit wall!");
         destroyBullet();
     }
 
@@ -111,15 +110,15 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
         this.currentDirection = direction;
         startedMoving(direction);
 
-        System.out.println("✓ Starting bullet at (" + getPosX() + ", " + getPosY() + ") direction: " + direction + " shooter: " + (shooter != null ? shooter.getClass().getSimpleName() : "NULL"));
+        System.out.println(" Starting bullet at (" + getPosX() + ", " + getPosY() + ") direction: " + direction + " shooter: " + (shooter != null ? shooter.getClass().getSimpleName() : "NULL"));
 
-        // Start movement
+        // Spustenie pohybu
         moveAction = new Move<>(direction, Float.MAX_VALUE).scheduleFor(this);
 
-        // Start collision checking with VERY FREQUENT checks to catch gems early
+        // Spustenie kontroly kolizii
         startCollisionCheckLoop();
 
-        // Auto-destroy after max range
+        // Automaticke znicenie po maximalnom dosahu
         float lifespan = MAX_RANGE / (getSpeed() * 60);
         new ActionSequence<>(
             new Wait<>(lifespan),
@@ -137,7 +136,8 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
             () -> !hasCollided,
             new ActionSequence<>(
                 new Invoke<>(this::checkCollisions),
-                new Wait<>(0.005f)  // Check every 0.005s (more frequent to catch gems)
+                // Castejsie kontroly na zachytenie gemov
+                new Wait<>(0.005f)
             )
         ).scheduleFor(this);
     }
@@ -148,77 +148,76 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
 
         collisionChecks++;
 
-        // Debug every 10 checks
+        // Debug kazdych 10 kontrol
         if (collisionChecks % 10 == 0) {
             System.out.println("  Bullet at (" + getPosX() + ", " + getPosY() + ") checking...");
         }
 
         List<Actor> actors = scene.getActors();
         for (Actor actor : actors) {
-            // Skip non-intersecting actors
+            // Preskocenie nepretinajucich sa hercov
             if (!this.intersects(actor)) {
                 continue;
             }
 
-            // Skip self and shooter
+            // Preskocenie seba a strelca
             if (actor == this || actor == shooter) {
                 continue;
             }
 
-            // Debug: what did we hit?
+            // Debug: co sme trafili?
             System.out.println("  → Bullet intersects with: " + actor.getClass().getSimpleName() + " at (" + actor.getPosX() + ", " + actor.getPosY() + ")");
 
-            // FEATURE: Bullets cancel each other out
+            // Naboje sa navzajom rusia
             if (actor instanceof Bullet) {
                 Bullet otherBullet = (Bullet) actor;
-                // Only cancel if bullets are from different teams
+                // Zrusenie iba ak su naboje z roznych timov
                 if (!areSameTeam(this.shooter, otherBullet.shooter)) {
-                    System.out.println("✓ BULLETS COLLIDED! Both destroyed.");
+                    System.out.println(" BULLETS COLLIDED! Both destroyed.");
                     otherBullet.destroyBullet();
                     destroyBullet();
                     return;
                 }
-                // Same team bullets pass through each other
+                // Naboje z rovnakeho timu prechadzaju cez seba
                 continue;
             }
 
-            // Check Gem first
+            // Najprv kontrola Gem
             if (actor instanceof Gem) {
-                System.out.println("✓ Bullet HIT GEM!");
-                ((Gem) actor).useWith(this);
+                System.out.println(" Bullet HIT GEM!");
                 destroyBullet();
                 return;
             }
 
-            // Check if target is Alive
+            // Kontrola, ci je ciel zivy
             if (actor instanceof Alive) {
                 boolean shouldDamage = false;
 
-                // Ripley's bullets
+                // Naboje Ripleyovej
                 if (shooter instanceof Ripley) {
-                    // Hit anything that's not Ripley
+                    // Zasiahne vsetko, co nie je Ripley
                     if (!(actor instanceof Ripley)) {
                         shouldDamage = true;
-                        System.out.println("✓ Ripley's bullet HIT: " + actor.getClass().getSimpleName());
+                        System.out.println(" Ripley's bullet HIT: " + actor.getClass().getSimpleName());
                     }
                 }
-                // Turret's bullets
+                // Naboje veze
                 else if (shooter instanceof AlienTurret) {
-                    // Hit Ripley only
+                    // Zasiahne iba Ripley
                     if (actor instanceof Ripley) {
                         shouldDamage = true;
-                        System.out.println("✓ Turret bullet HIT Ripley!");
+                        System.out.println(" Turret bullet HIT Ripley!");
                     }
                 }
-                // Other enemy bullets
+                // Naboje ostatnych nepriatelov
                 else if (shooter instanceof Enemy) {
-                    // Hit non-enemies
+                    // Zasiahne ne-nepriatelov
                     if (!(actor instanceof Enemy)) {
                         shouldDamage = true;
-                        System.out.println("✓ Enemy bullet HIT: " + actor.getClass().getSimpleName());
+                        System.out.println(" Enemy bullet HIT: " + actor.getClass().getSimpleName());
                     }
                 }
-                // NULL shooter case - shouldn't happen but log it
+                // Pripad s NULL strelcom
                 else if (shooter == null) {
                     System.out.println("✗ WARNING: Bullet has NULL shooter, cannot determine team!");
                 }
@@ -232,7 +231,7 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
         }
     }
 
-    // Helper method to check if two shooters are on the same team
+    // Pomocna metoda na kontrolu, ci su dvaja strelci v rovnakom time
     private boolean areSameTeam(Actor shooter1, Actor shooter2) {
         if (shooter1 == null || shooter2 == null) return false;
 
@@ -242,7 +241,7 @@ public class Bullet extends AbstractActor implements Movable, Fireable {
         boolean shooter1IsEnemy = shooter1 instanceof Enemy || shooter1 instanceof AlienTurret;
         boolean shooter2IsEnemy = shooter2 instanceof Enemy || shooter2 instanceof AlienTurret;
 
-        // Same team if both are Ripley or both are enemies
+        // Rovnaky tim, ak su obaja Ripley alebo obaja nepriatelia
         return (shooter1IsRipley && shooter2IsRipley) || (shooter1IsEnemy && shooter2IsEnemy);
     }
 

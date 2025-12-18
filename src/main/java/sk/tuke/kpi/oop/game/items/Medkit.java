@@ -12,17 +12,14 @@ import sk.tuke.kpi.gamelib.actions.Wait;
 import sk.tuke.kpi.oop.game.characters.Alive;
 import sk.tuke.kpi.oop.game.characters.Ripley;
 
-/**
- * Medkit that auto-heals on contact.
- * Restores health to full (100).
- */
+// Medkit, ktory automaticky lieci pri kontakte
 public class Medkit extends AbstractActor implements Usable<Alive> {
     private boolean consumed = false;
     private Disposable collisionCheckAction;
 
     public Medkit() {
         super("Medkit");
-        // Using energy sprite as medkit sprite
+        // Pouzitie energy sprite ako medkit sprite
         setAnimation(new Animation("sprites/energy.png", 16, 16));
     }
 
@@ -47,7 +44,7 @@ public class Medkit extends AbstractActor implements Usable<Alive> {
         if (scene == null || consumed) return;
 
         for (Actor actor : scene.getActors()) {
-            // Check for any Alive actor (primarily Ripley)
+            // Kontrola akehokolvek ziveho herca
             if (actor instanceof Alive && this.intersects(actor)) {
                 useWith((Alive) actor);
                 return;
@@ -59,7 +56,7 @@ public class Medkit extends AbstractActor implements Usable<Alive> {
     public void useWith(Alive actor) {
         if (actor == null || consumed) return;
 
-        // Only heal if not at full health
+        // Liecenie iba ak nie je plne zdravie
         if (actor.getHealth().getValue() < 100) {
             consumed = true;
 

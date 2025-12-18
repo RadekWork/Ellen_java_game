@@ -7,9 +7,7 @@ import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.weapons.Fireable;
 import sk.tuke.kpi.oop.game.weapons.Bullet;
 
-/**
- * Action that fires a bullet from an Armed character.
- */
+// Akcia, ktora vystreli naboj z ozbrojenej postavy
 public class Fire<A extends Armed> extends AbstractAction<A> {
 
     @Override
@@ -20,39 +18,39 @@ public class Fire<A extends Armed> extends AbstractAction<A> {
             return;
         }
 
-        // Check fire rate cooldown for Ripley
+        // Kontrola cooldownu strelby pre Ripley
         if (actor instanceof Ripley) {
             Ripley ripley = (Ripley) actor;
             if (!ripley.canFire()) {
-                // Still in cooldown, can't fire yet
+                // Stale v cooldowne, este nemoze strielat
                 setDone(true);
                 return;
             }
         }
 
-        // FIXED: Pass the actor as shooter to the firearm
+        // Odovzdanie herca ako strelca do zbrane
         Fireable bullet = actor.getFirearm().fire(actor);
 
         if (bullet != null) {
-            // Calculate bullet spawn position (centered on actor)
+            // Vypocet pozicie spawnu naboja (vystredene na herca)
             int bulletX = actor.getPosX() + (actor.getWidth() - bullet.getWidth()) / 2;
             int bulletY = actor.getPosY() + (actor.getHeight() - bullet.getHeight()) / 2;
 
-            // Add bullet to scene
+            // Pridanie naboja do sceny
             actor.getScene().addActor(bullet, bulletX, bulletY);
 
-            // Get facing direction
-            Direction direction = Direction.NORTH; // Default
+            // Ziskanie smeru pohladu
+            Direction direction = Direction.NORTH;
             if (actor instanceof Ripley) {
                 direction = ((Ripley) actor).getFacingDirection();
-                // Start fire cooldown for Ripley
+                // Spustenie cooldownu strelby pre Ripley
                 ((Ripley) actor).startFireCooldown();
             }
 
-            // START the bullet
+            // Spustenie naboja
             if (bullet instanceof Bullet) {
                 ((Bullet) bullet).start(direction);
-                System.out.println("✓ " + actor.getName() + " fired bullet: " + direction);
+                System.out.println(" " + actor.getName() + " fired bullet: " + direction);
             }
         } else {
             System.out.println("✗ No ammo!");

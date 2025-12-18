@@ -60,14 +60,14 @@ public class AlienPillCollector extends AbstractActor implements Movable, Alive,
         setAnimation(new Animation("sprites/alien.png", 32, 32, 0.1f, Animation.PlayMode.LOOP_PINGPONG));
 
         health.onFatigued(() -> {
-            System.out.println("✗ AlienPillCollector killed!");
+            System.out.println(" AlienPillCollector killed!");
             disposeAllActions();
             if (getScene() != null) {
                 getScene().removeActor(this);
             }
         });
 
-        System.out.println("✓ AlienPillCollector spawned (dangerous enemy)");
+        System.out.println(" AlienPillCollector spawned (dangerous enemy)");
     }
 
     @Override
@@ -239,7 +239,7 @@ public class AlienPillCollector extends AbstractActor implements Movable, Alive,
     private void collectPillAndTransform() {
         if (hasCollectedPill || currentState != CollectorState.MOVING_TO_PILL) return;
 
-        System.out.println("✓ Alien collected pill - transforming!");
+        System.out.println(" Alien collected pill - transforming!");
 
         hasCollectedPill = true;
         if (getScene() != null && pill != null && pill.getScene() != null) {
@@ -257,7 +257,7 @@ public class AlienPillCollector extends AbstractActor implements Movable, Alive,
     private void deliverUpgrade() {
         if (!hasCollectedPill || targetTurret == null) return;
 
-        System.out.println("✓ Carrier delivered upgrade!");
+        System.out.println(" Carrier delivered upgrade!");
 
         if (!targetTurret.isUpgraded()) {
             targetTurret.upgrade();

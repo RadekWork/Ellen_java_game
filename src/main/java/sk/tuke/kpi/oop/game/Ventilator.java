@@ -12,10 +12,11 @@ public class Ventilator extends AbstractActor implements Repairable {
     private boolean repaired = false;
 
     public Ventilator() {
-        // Using "fan.png" as a placeholder for the missing "ventilator.png"
+        // Pouziva "fan.png" ako zastupny sprite
         ventilatorAnimation = new Animation("sprites/fan.png", 32, 32, 0.1f);
         setAnimation(ventilatorAnimation);
-        ventilatorAnimation.stop(); // Starts as broken
+        // Zacina ako pokazeny
+        ventilatorAnimation.stop();
     }
 
     @Override

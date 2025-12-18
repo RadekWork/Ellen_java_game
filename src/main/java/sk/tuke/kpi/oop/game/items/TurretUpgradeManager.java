@@ -10,11 +10,7 @@ import sk.tuke.kpi.oop.game.characters.AlienPillCollector;
 import java.util.List;
 import java.util.ArrayList;
 
-/**
- * Manages the upgrade sequence for alien turrets.
- * Spawns an alien near each turret after 10 seconds, which collects
- * an upgrade pill, transforms into a carrier, and upgrades the turret.
- */
+// Spravuje sekvenciu vylepseni pre mimozemske veze
 public class TurretUpgradeManager {
     private Scene scene;
     private List<AlienTurret> turrets;
@@ -30,32 +26,26 @@ public class TurretUpgradeManager {
         this.spawnActions = new ArrayList<>();
     }
 
-    /**
-     * Adds a turret to be upgraded.
-     */
+    // Prida vezu na vylepsenie
     public void addTurret(AlienTurret turret) {
         turrets.add(turret);
-        System.out.println("✓ Turret added to upgrade queue at (" + turret.getPosX() + ", " + turret.getPosY() + ")");
+        System.out.println(" Turret added to upgrade queue at (" + turret.getPosX() + ", " + turret.getPosY() + ")");
     }
 
-    /**
-     * Starts the upgrade sequence for all turrets.
-     * Each turret will spawn an alien collector after 10 seconds.
-     */
+    // Spusti sekvenciu vylepseni pre vsetky veze
     public void startUpgradeSequence() {
-        System.out.println("✓ Starting upgrade sequence for " + turrets.size() + " turrets");
+        System.out.println(" Starting upgrade sequence for " + turrets.size() + " turrets");
 
-        // Schedule an upgrade for each turret
-        float delayIncrement = 0f; // All start after 10s, or stagger them
+        // Naplanovanie vylepsenia pre kazdu vezu
+        float delayIncrement = 0f;
         for (AlienTurret turret : turrets) {
             scheduleUpgradeForTurret(turret, 10f + delayIncrement);
-            delayIncrement += 5f; // Stagger subsequent upgrades by 5 seconds
+            // Posunutie dalsich vylepseni o 5 sekund
+            delayIncrement += 5f;
         }
     }
 
-    /**
-     * Schedules an upgrade for a specific turret.
-     */
+    // Naplanuje vylepsenie pre konkretnu vezu
     private void scheduleUpgradeForTurret(AlienTurret turret, float delay) {
         if (turret == null || turret.getScene() == null) {
             System.out.println("✗ Cannot schedule upgrade - turret not in scene");
@@ -69,12 +59,10 @@ public class TurretUpgradeManager {
 
         spawnActions.add(action);
 
-        System.out.println("✓ Upgrade scheduled for turret in " + delay + " seconds");
+        System.out.println(" Upgrade scheduled for turret in " + delay + " seconds");
     }
 
-    /**
-     * Spawns an alien collector near the turret.
-     */
+    // Spawne zberaca mimozemstanov blizko veze
     private void spawnAlienCollector(AlienTurret turret) {
         if (turret == null || turret.getScene() == null) {
             System.out.println("✗ Cannot spawn alien - turret no longer exists");
@@ -86,27 +74,25 @@ public class TurretUpgradeManager {
             return;
         }
 
-        // Spawn the upgrade pill at the designated location
+        // Spawne vylepsovaciu pilulku na urcenom mieste
         UpgradePill pill = new UpgradePill();
         scene.addActor(pill, pillSpawnX, pillSpawnY);
-        System.out.println("✓ Upgrade pill spawned at (" + pillSpawnX + ", " + pillSpawnY + ")");
+        System.out.println(" Upgrade pill spawned at (" + pillSpawnX + ", " + pillSpawnY + ")");
 
-        // Calculate spawn position near the turret (offset by 32 pixels to the right)
+        // Vypocet pozicie spawnu blizko veze
         int spawnX = turret.getPosX() + 32;
         int spawnY = turret.getPosY();
 
-        // Spawn the alien collector at the turret's position
+        // Spawne zberaca mimozemstanov na pozicii veze
         AlienPillCollector collector = new AlienPillCollector(turret, pill, pillSpawnX, pillSpawnY);
         scene.addActor(collector, spawnX, spawnY);
 
-        System.out.println("✓ AlienPillCollector spawned near turret at (" + spawnX + ", " + spawnY + ")");
+        System.out.println(" AlienPillCollector spawned near turret at (" + spawnX + ", " + spawnY + ")");
     }
 
-    /**
-     * Stops all scheduled upgrades.
-     */
+    // Zastavi vsetky naplanovane vylepsenia
     public void stop() {
-        System.out.println("✓ Stopping all upgrade sequences");
+        System.out.println(" Stopping all upgrade sequences");
         for (Disposable action : spawnActions) {
             if (action != null) {
                 action.dispose();
@@ -115,16 +101,12 @@ public class TurretUpgradeManager {
         spawnActions.clear();
     }
 
-    /**
-     * Gets the number of turrets in the upgrade queue.
-     */
+    // Vrati pocet vezi vo fronte na vylepsenie
     public int getTurretCount() {
         return turrets.size();
     }
 
-    /**
-     * Gets the number of turrets that are already upgraded.
-     */
+    // Vrati pocet uz vylepsenych vezi
     public int getUpgradedCount() {
         int count = 0;
         for (AlienTurret turret : turrets) {

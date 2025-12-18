@@ -3,10 +3,10 @@ package sk.tuke.kpi.oop.game;
 import sk.tuke.kpi.gamelib.Scene;
 import sk.tuke.kpi.gamelib.framework.Scenario;
 import sk.tuke.kpi.gamelib.map.MapMarker;
-import sk.tuke.kpi.gamelib.actions.ActionSequence; // Corrected import
-import sk.tuke.kpi.gamelib.actions.Invoke; // Corrected import (using Invoke from core actions)
-import sk.tuke.kpi.gamelib.actions.Wait; // Corrected import
-import sk.tuke.kpi.gamelib.actions.When; // Corrected import
+import sk.tuke.kpi.gamelib.actions.ActionSequence;
+import sk.tuke.kpi.gamelib.actions.Invoke;
+import sk.tuke.kpi.gamelib.actions.Wait;
+import sk.tuke.kpi.gamelib.actions.When;
 import sk.tuke.kpi.oop.game.tools.Hammer;
 
 import java.util.Map;
@@ -15,10 +15,10 @@ public class Gameplay extends Scenario {
 
     @Override
     public void setupPlay(Scene scene) {
-        // Load markers from the map once
+        // Nacitanie markerov z mapy
         Map<String, MapMarker> markers = scene.getMap().getMarkers();
 
-        // ---------- Zone 2 (bottom): reactor-area-1 + cooler-area-1 + computer-area ----------
+        // Spodna zona
         Reactor reactor1 = new Reactor();
         MapMarker reactorArea1 = markers.get("reactor-area-1");
         if (reactorArea1 != null) {
@@ -36,13 +36,13 @@ public class Gameplay extends Scenario {
             scene.addActor(cooler1, reactor1.getPosX() + 80, reactor1.getPosY());
         }
 
-        // Start the first cooler after 5 seconds
+        // Spustenie prveho chladica po 5 sekundach
         new ActionSequence<>(
             new Wait<>(5f),
-            new Invoke<>(cooler1::turnOn) // Corrected to turnOn()
+            new Invoke<>(cooler1::turnOn)
         ).scheduleFor(cooler1);
 
-        // Computer powered by reactor1
+        // Pocitac napajany reaktorom 1
         Computer computer = new Computer();
         MapMarker computerArea = markers.get("computer-area");
         if (computerArea != null) {
@@ -52,7 +52,7 @@ public class Gameplay extends Scenario {
         }
         reactor1.addDevice(computer);
 
-        // Auto-repair reactor1 at 3000°C using a Hammer tool
+        // Automaticka oprava reaktora 1 pri 3000°C
         Hammer hammer = new Hammer();
         if (reactorArea1 != null) {
             scene.addActor(hammer, reactorArea1.getPosX() + 32, reactorArea1.getPosY());
@@ -64,7 +64,7 @@ public class Gameplay extends Scenario {
             new Invoke<>(() -> hammer.useWith(reactor1))
         ).scheduleFor(reactor1);
 
-        // ---------- Zone 1 (top): reactor-area-2 + cooler-area-2 + cooler-area-3 ----------
+        // Horna zona
         Reactor reactor2 = new Reactor();
         MapMarker reactorArea2 = markers.get("reactor-area-2");
         if (reactorArea2 != null) {
@@ -81,7 +81,7 @@ public class Gameplay extends Scenario {
         } else {
             scene.addActor(cooler2, reactor2.getPosX() + 80, reactor2.getPosY());
         }
-        new Invoke<>(cooler2::turnOn).scheduleFor(cooler2); // Corrected to turnOn()
+        new Invoke<>(cooler2::turnOn).scheduleFor(cooler2);
 
         Cooler cooler3 = new Cooler(reactor2);
         MapMarker coolerArea3 = markers.get("cooler-area-3");
@@ -90,6 +90,6 @@ public class Gameplay extends Scenario {
         } else {
             scene.addActor(cooler3, reactor2.getPosX() + 112, reactor2.getPosY() - 48);
         }
-        new Invoke<>(cooler3::turnOn).scheduleFor(cooler3); // Corrected to turnOn()
+        new Invoke<>(cooler3::turnOn).scheduleFor(cooler3);
     }
 }

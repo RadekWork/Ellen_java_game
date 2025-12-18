@@ -10,7 +10,7 @@ import sk.tuke.kpi.gamelib.actions.Wait;
 import sk.tuke.kpi.oop.game.characters.AlienTurret;
 import sk.tuke.kpi.oop.game.Direction;
 import sk.tuke.kpi.oop.game.Movable;
-import sk.tuke.kpi.oop.game.actions.Move; // Corrected import
+import sk.tuke.kpi.oop.game.actions.Move;
 
 public class PillCarrier extends AbstractActor implements Movable {
     private AlienTurret targetTurret;
@@ -48,7 +48,7 @@ public class PillCarrier extends AbstractActor implements Movable {
     @Override
     public void addedToScene(Scene scene) {
         super.addedToScene(scene);
-        // Start the sequence of actions: move to pill, pick up, move to turret, deliver
+        // Spustenie sekvencie akcii
         startDeliverySequence();
     }
 
@@ -58,19 +58,19 @@ public class PillCarrier extends AbstractActor implements Movable {
             return;
         }
 
-        // Phase 1: Move to the pill's spawn location
+        // Faza 1: Presun na miesto spawnu pilulky
         float distanceToPill = getDistanceTo(pillTargetX, pillTargetY);
         Direction directionToPill = calculateDirection(pillTargetX, pillTargetY);
 
-        // Phase 2: Pick up the pill and move back to the turret
+        // Faza 2: Zobratie pilulky a presun k vezi
         float distanceToTurret = getDistanceTo(targetTurret.getPosX(), targetTurret.getPosY());
         Direction directionToTurret = calculateDirection(targetTurret.getPosX(), targetTurret.getPosY());
 
         new ActionSequence<>(
-            // Move to pill
+            // Presun k pilulke
             new Move<>(directionToPill, distanceToPill),
             new Invoke<>(this::pickUpPill),
-            // Move back to turret
+            // Presun spat k vezi
             new Move<>(directionToTurret, distanceToTurret),
             new Invoke<>(this::deliverPill)
         ).scheduleFor(this);
@@ -79,7 +79,7 @@ public class PillCarrier extends AbstractActor implements Movable {
     private void pickUpPill() {
         if (pill != null && getScene() != null) {
             carryingPill = true;
-            // Remove the pill from the scene to make it "invisible" while carried
+            // Odstranenie pilulky zo sceny
             getScene().removeActor(pill);
             System.out.println("PillCarrier picked up the pill.");
         }
@@ -88,9 +88,9 @@ public class PillCarrier extends AbstractActor implements Movable {
     private void deliverPill() {
         if (carryingPill && pill != null && targetTurret != null) {
             System.out.println("PillCarrier delivering pill to turret.");
-            // The pill is not in the scene, so we can't use its position.
-            // The useWith method should handle the upgrade logic.
-            pill.useWith(targetTurret); // This should trigger the upgrade
+            // Pilulka nie je v scene, takze nemozeme pouzit jej poziciu
+            // Metoda useWith by mala riesit logiku vylepsenia
+            pill.useWith(targetTurret);
         }
         cleanUp();
     }
@@ -99,8 +99,7 @@ public class PillCarrier extends AbstractActor implements Movable {
         Scene scene = getScene();
         if (scene != null) {
             scene.removeActor(this);
-            // The pill should already be removed if picked up, but this ensures it's gone.
-            // If the carrier was interrupted before picking up, the pill might still be there.
+            // Pilulka by uz mala byt odstranena
             if (pill != null && pill.getScene() != null) {
                 scene.removeActor(pill);
             }
@@ -112,10 +111,10 @@ public class PillCarrier extends AbstractActor implements Movable {
         int dx = targetX - getPosX();
         int dy = targetY - getPosY();
 
-        // Adjust for actor's center for more accurate direction calculation
+        // Uprava pre stred herca pre presnejsi vypocet smeru
         int actorCenterX = getPosX() + getWidth() / 2;
         int actorCenterY = getPosY() + getHeight() / 2;
-        int targetCenterX = targetX + pill.getWidth() / 2; // Assuming pill is the target for now
+        int targetCenterX = targetX + pill.getWidth() / 2;
         int targetCenterY = targetY + pill.getHeight() / 2;
 
         dx = targetCenterX - actorCenterX;

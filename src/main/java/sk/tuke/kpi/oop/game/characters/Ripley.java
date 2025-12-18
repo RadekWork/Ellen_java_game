@@ -114,7 +114,7 @@ public class Ripley extends AbstractActor implements Movable, Keeper, Alive, Arm
      */
     public void upgradeFireRate(float boost) {
         fireRate += boost;
-        System.out.println("✓ Ripley's fire rate now: " + fireRate + "x!");
+        System.out.println(" Ripley's fire rate now: " + fireRate + "x!");
     }
 
     /**

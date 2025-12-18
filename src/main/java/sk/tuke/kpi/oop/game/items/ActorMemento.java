@@ -3,10 +3,7 @@ package sk.tuke.kpi.oop.game.items;
 import sk.tuke.kpi.gamelib.graphics.Animation;
 import sk.tuke.kpi.oop.game.Movable;
 
-/**
- * Memento class that stores the state of a Movable actor.
- * Used by StasysBomb to freeze and restore actors.
- */
+// Memento, ktore uklada stav Movable herca
 public class ActorMemento {
     private final Movable actor;
     private final Animation animation;
@@ -19,16 +16,12 @@ public class ActorMemento {
         }
     }
 
-    /**
-     * Restores the actor to its saved state.
-     */
+    // Obnovi herca do ulozeneho stavu
     public void restore() {
         if (animation != null) animation.play();
     }
 
-    /**
-     * Gets the actor this memento belongs to.
-     */
+    // Vrati herca, ktoremu toto memento patri
     public Movable getActor() {
         return actor;
     }
